@@ -84,6 +84,11 @@ link to them. Fields this site uses:
 | `bibtex_show={true}`                                   | Show the BibTeX button                                                               |
 | `abstract`                                             | Shown on the paper page; write `%` as `\%` (bare `%` starts a comment)               |
 
+`website` is only for a real project page about the paper (usually the first author's). When it is
+set, the paper's title on the front page and publications list, its "Project Page" button and site
+search all go there instead of `/publications/<key>/` (that page still builds, so old links keep
+working). Author homepages go in `coauthors.yml`, not `website`.
+
 Topics use a fixed vocabulary. Reuse these rather than inventing near-duplicates:
 **Real Estate, Geospatial, Faces, Segmentation, Biomedical Imaging, Vision-Language.**
 A new topic should cover at least two papers. Display-only fields must be listed in

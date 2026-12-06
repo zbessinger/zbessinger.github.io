@@ -172,8 +172,9 @@ function PublicationEntry({
   const posterHref = poster.startsWith('http') ? poster : `${pdfDir}${poster}`;
 
   // Link buttons in one fixed order (shared with the paper page):
-  // PDF · arXiv · Supp · Slides · Poster · Video · Code · Dataset · Website · Blog · Publisher · DOI · HAL.
-  // Toggles (Abs, Bib) come before these and Details after.
+  // PDF · arXiv · Supp · Slides · Poster · Video · Code · Dataset · Project Page · Blog · Publisher · DOI · HAL.
+  // Toggles (Abs, Bib) come before these and Details after. A paper with a project page
+  // (`website`) links there instead of to its built page, so it shows no Details button.
   const linkButtons = [
     { label: 'PDF', href: pdfPath ? pdfHref : '' },
     { label: 'arXiv', href: arxiv ? `https://arxiv.org/abs/${arxiv}` : '' },
@@ -183,7 +184,7 @@ function PublicationEntry({
     { label: 'Video', href: video },
     { label: 'Code', href: codeUrl },
     { label: 'Dataset', href: showDataset ? dataset : '' },
-    { label: 'Website', href: website },
+    { label: 'Project Page', href: website },
     { label: 'Blog', href: blog },
     { label: 'Publisher', href: entry.fields.html ?? '' },
     { label: 'DOI', href: doi ? `https://doi.org/${doi}` : '' },
@@ -212,9 +213,13 @@ function PublicationEntry({
 
         {/* Right column: content */}
         <div id={entry.key} className={contentColClass}>
-          {/* Title — links to internal detail page when available, otherwise to external URL */}
+          {/* Title — a project page (`website`) wins; else the internal detail page; else the URL */}
           <div className="title">
-            {detailBase !== undefined ? (
+            {website ? (
+              <a href={website} target="_blank" rel="noopener noreferrer">
+                {title}
+              </a>
+            ) : detailBase !== undefined ? (
               <a href={`${detailBase}/publications/${entry.key}/`}>{title}</a>
             ) : url ? (
               <a href={url} target="_blank" rel="noopener noreferrer">
@@ -296,7 +301,7 @@ function PublicationEntry({
               <button
                 className="award btn btn-sm z-depth-0"
                 onClick={() => setAwardOpen(!awardOpen)}
-                style={{ cursor: 'pointer', background: 'none' }}
+                style={{ cursor: 'pointer' }}
               >
                 {awardName || 'Awarded'}
               </button>
@@ -330,7 +335,7 @@ function PublicationEntry({
                 {label}
               </a>
             ))}
-            {detailBase !== undefined && (
+            {detailBase !== undefined && !website && (
               <a href={`${detailBase}/publications/${entry.key}/`} className="btn btn-sm z-depth-0">
                 Details
               </a>

@@ -174,13 +174,17 @@ const renderedAnnouncements = await Promise.all(
                 const venue = getVenue(entry);
                 const year = getYear(entry);
                 const abbr = entry.fields.abbr;
-                const url = `${site.base}/publications/${entry.key}/`;
+                // A project page (`website`) replaces the built paper page.
+                const website = entry.fields.website;
+                const url = website ?? `${site.base}/publications/${entry.key}/`;
                 const award = entry.fields.award;
                 return (
                   <li class="mb-4 text-sm" style="line-height: 1.6;">
                     {abbr && <span class="badge-abbr mr-2">{abbr}</span>}
                     <a
                       href={url}
+                      target={website ? '_blank' : undefined}
+                      rel={website ? 'noopener noreferrer' : undefined}
                       style="color: var(--global-text-color); font-weight: 600; text-decoration: none;"
                     >
                       {title}
@@ -198,9 +202,7 @@ const renderedAnnouncements = await Promise.all(
                       <>
                         {' · '}
                         <em style="color: var(--global-text-color-light);">
-                          {venue}
-                          {venue && year ? ', ' : ''}
-                          {year || ''}
+                          {[venue, year].filter(Boolean).join(', ')}
                         </em>
                       </>
                     )}

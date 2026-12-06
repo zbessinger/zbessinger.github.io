@@ -53,7 +53,7 @@ const publications = parseBibtex(bibRaw).map(
     id: `pub-${e.key}`,
     title: getTitle(e),
     section: 'Publications',
-    href: `${base}/publications/${e.key}/`,
+    href: e.fields.website ?? `${base}/publications/${e.key}/`,
     keywords: [
       getAuthors(e),
       getVenue(e),

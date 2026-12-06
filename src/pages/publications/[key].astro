@@ -187,7 +187,7 @@ const linkButtons = [
   { label: 'Video', href: video, Icon: IconYoutube },
   { label: 'Code', href: code, Icon: IconGithub },
   { label: 'Dataset', href: datasetHref, Icon: IconDatabase },
-  { label: 'Website', href: website, Icon: IconGlobe },
+  { label: 'Project Page', href: website, Icon: IconGlobe },
   { label: 'Blog', href: blog, Icon: IconPen },
   { label: 'Publisher', href: htmlLink, Icon: IconLink },
   { label: 'DOI', href: doi ? `https://doi.org/${doi}` : undefined, Icon: IconDoi },
@@ -280,7 +280,7 @@ const linkButtons = [
 
       {
         award && (
-          <p>
+          <p class="hero-award">
             <span class="award-badge">{awardName ?? award}</span>
           </p>
         )
@@ -535,6 +535,10 @@ const linkButtons = [
     color: var(--global-text-color-light);
     font-style: italic;
     margin-bottom: 1rem;
+  }
+
+  .hero-award {
+    margin: 0 0 1.25rem;
   }
 
   .award-badge {

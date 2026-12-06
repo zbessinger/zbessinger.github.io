@@ -970,8 +970,11 @@
   }
   .publications ol.bibliography li .links a.award.btn,
   .publications ol.bibliography li .links button.award.btn {
-    border-color: var(--global-highlight-color, #a00000);
-    color: var(--global-highlight-color, #a00000);
+    /* Same amber as the award badges on the front page and paper pages. */
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #fff;
+    font-weight: 600;
   }
   .publications ol.bibliography li .hidden {
     font-size: 0.875rem;
