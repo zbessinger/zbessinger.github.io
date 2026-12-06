@@ -76,4 +76,21 @@ describe('linkAuthors', () => {
     expect(result[1].isSelf).toBe(false);
     expect(result[1].url).toBeUndefined();
   });
+
+  it('prefers a full-name key so shared last names stay distinct', () => {
+    const map: CoauthorMap = {
+      'Lichen Wang': { url: 'https://lichen.example' },
+      Wang: { url: 'https://other.example' },
+    };
+    expect(linkAuthors(['Lichen Wang'], map, 'Einstein')[0].url).toBe('https://lichen.example');
+    expect(linkAuthors(['Xiaoqin Wang'], map, 'Einstein')[0].url).toBe('https://other.example');
+  });
+
+  it('does not link a different person with the same last name to a full-name key', () => {
+    const map: CoauthorMap = { 'Qi Li': { url: 'https://qi.example' } };
+    expect(linkAuthors(['Baoxin Li'], map, 'Einstein')[0].url).toBeUndefined();
+    expect(linkAuthors(['Sing Bing Kang'], { 'Sing Bing Kang': { url: 'u' } }, 'X')[0].url).toBe(
+      'u',
+    );
+  });
 });

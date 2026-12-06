@@ -4,18 +4,11 @@ import { withBase } from '@utils/base';
 ---
 
 <h2>Interactive Map</h2>
-<p>Click on the map below to explore our web interface!</p>
-<a
-  href="http://geolookbook.csr.uky.edu"
-  target="_blank"
-  rel="noopener noreferrer"
-  style="border: 0;"
->
-  <video
-    loop
-    autoplay
-    muted
-    playsinline
-    src={withBase('/assets/misc/wgt_video.webm')}
-    style="width: 100%; height: auto;"></video>
-</a>
+<p>
+  A recording of the interactive web map built for this project. The live site is no longer online.
+</p>
+<!-- MP4 first (plays everywhere, including Safari); the original VP8 WebM as a fallback. -->
+<video loop autoplay muted playsinline preload="auto" style="width: 100%; height: auto;">
+  <source src={withBase('/assets/misc/wgt_video.mp4')} type="video/mp4" />
+  <source src={withBase('/assets/misc/wgt_video.webm')} type="video/webm" />
+</video>

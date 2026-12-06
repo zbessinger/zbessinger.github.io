@@ -332,5 +332,24 @@ const personJsonLd = isHome ? JSON.stringify({
         updateVisibility();
       });
     </script>
+
+    <script>
+      // View Transitions build the next page in a detached document, and <video> elements
+      // created that way never start loading in Chrome (networkState NO_SOURCE, error 4),
+      // so a video shows as a blank box after in-site navigation. Restart any such video.
+      function revivePageVideos() {
+        document.querySelectorAll('video').forEach((video) => {
+          if (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+            video.load();
+          }
+          if (video.autoplay && video.paused) {
+            video.play().catch(() => {
+              /* autoplay refused (e.g. data saver) — controls/poster still show */
+            });
+          }
+        });
+      }
+      document.addEventListener('astro:page-load', revivePageVideos);
+    </script>
   </body>
 </html>

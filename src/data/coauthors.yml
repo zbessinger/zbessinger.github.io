@@ -1,10 +1,57 @@
-# Co-author profile links for the publications pages.
-# Key is the author's last name as it appears in the BibTeX `author` field.
+# Co-author links for the publications pages.
+# Key: the author's full name as it appears in papers.bib, written "First Last".
+# (Full names, because several co-authors share a last name: Li, Wang.)
 #
-# Each entry may have:
-#   url          - author's personal website or profile
-#   scholar      - Google Scholar user ID
-#   orcid        - ORCID iD
+#   url  - their own homepage first, then a lab/company profile, then Google Scholar.
+# Leave a person out rather than guess.
 
-Jacobs:
+Baoxin Li:
+  url: https://search.asu.edu/profile/747601
+Chris Stauffer:
+  url: https://scholar.google.com/citations?user=QdFrJOMAAAAJ
+Enrique Dunn:
+  url: https://www.stevens.edu/profile/edunn
+Eric Penner:
+  url: https://www.linkedin.com/in/epenner1/
+Gongbo Liang:
+  url: https://www.gb-liang.com/
+Guangming Xing:
+  url: https://people.wku.edu/guangming.xing/
+Hunter Blanton:
+  url: https://hblanton.github.io/
+Ivaylo Boyadzhiev:
+  url: https://iboyadzhiev.github.io/
+Lichen Wang:
+  url: https://sites.google.com/site/lichenwang123/
+Manjunath Narayana:
+  url: https://scholar.google.com/citations?user=9D2jiacAAAAJ
+Menghua Zhai:
+  url: https://scholar.google.com/citations?user=yIkaBLkAAAAJ
+Naji Khosravan:
+  url: https://www.najikhosravan.com/
+Nathan Jacobs:
   url: https://jacobsn.github.io/
+Qi Li:
+  url: https://people.wku.edu/qi.li/
+Radu Mihail:
+  url: https://cs.valdosta.edu/~rpmihail/
+Scott Workman:
+  url: https://www.scottworkman.com/
+Sing Bing Kang:
+  url: https://www.singbingkang.com/
+Taotao Jing:
+  url: https://scottjingtt.github.io/
+Tonmoay Deb:
+  url: https://www.tonmoay.de/
+Xiaoqin Wang:
+  url: https://medicine.uky.edu/departments/radiology/users/xwangf
+Yaoxin Zhuo:
+  url: https://yaoxinzhuo.github.io/
+Yu Zhang:
+  url: https://yuzhang03.github.io/
+Zhengming Ding:
+  url: https://www.cs.tulane.edu/~zding1/
+Zhiqiang Wan:
+  url: https://scholar.google.com/citations?user=ZqM93V0AAAAJ
+Zhixiang Min:
+  url: https://htkseason.github.io/

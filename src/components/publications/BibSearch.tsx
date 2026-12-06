@@ -171,6 +171,25 @@ function PublicationEntry({
   const slidesHref = slides.startsWith('http') ? slides : `${pdfDir}${slides}`;
   const posterHref = poster.startsWith('http') ? poster : `${pdfDir}${poster}`;
 
+  // Link buttons in one fixed order (shared with the paper page):
+  // PDF · arXiv · Supp · Slides · Poster · Video · Code · Dataset · Website · Blog · Publisher · DOI · HAL.
+  // Toggles (Abs, Bib) come before these and Details after.
+  const linkButtons = [
+    { label: 'PDF', href: pdfPath ? pdfHref : '' },
+    { label: 'arXiv', href: arxiv ? `https://arxiv.org/abs/${arxiv}` : '' },
+    { label: labels.supp ?? 'Supp', href: supp ? suppHref : '' },
+    { label: 'Slides', href: slides ? slidesHref : '' },
+    { label: 'Poster', href: poster ? posterHref : '' },
+    { label: 'Video', href: video },
+    { label: 'Code', href: codeUrl },
+    { label: 'Dataset', href: showDataset ? dataset : '' },
+    { label: 'Website', href: website },
+    { label: 'Blog', href: blog },
+    { label: 'Publisher', href: entry.fields.html ?? '' },
+    { label: 'DOI', href: doi ? `https://doi.org/${doi}` : '' },
+    { label: 'HAL', href: hal ? `https://hal.science/${hal}` : '' },
+  ].filter((b) => b.href);
+
   const scholarCount = googleScholarId ? citations[googleScholarId] : undefined;
 
   return (
@@ -291,36 +310,6 @@ function PublicationEntry({
                 {labels.abstract ?? 'Abs'}
               </button>
             )}
-            {doi && (
-              <a
-                href={`https://doi.org/${doi}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                DOI
-              </a>
-            )}
-            {arxiv && (
-              <a
-                href={`https://arxiv.org/abs/${arxiv}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                arXiv
-              </a>
-            )}
-            {hal && (
-              <a
-                href={`https://hal.science/${hal}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                HAL
-              </a>
-            )}
             {bibtex_show && (
               <button
                 className="bibtex btn btn-sm z-depth-0"
@@ -330,106 +319,17 @@ function PublicationEntry({
                 {labels.bibtex ?? 'Bib'}
               </button>
             )}
-            {entry.fields.html && (
+            {linkButtons.map(({ label, href }) => (
               <a
-                href={entry.fields.html}
+                key={label}
+                href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-sm z-depth-0"
               >
-                HTML
+                {label}
               </a>
-            )}
-            {pdfPath && (
-              <a
-                href={pdfHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                PDF
-              </a>
-            )}
-            {supp && (
-              <a
-                href={suppHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                {labels.supp ?? 'Supp'}
-              </a>
-            )}
-            {slides && (
-              <a
-                href={slidesHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Slides
-              </a>
-            )}
-            {poster && (
-              <a
-                href={posterHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Poster
-              </a>
-            )}
-            {video && (
-              <a
-                href={video}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Video
-              </a>
-            )}
-            {codeUrl && (
-              <a
-                href={codeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Code
-              </a>
-            )}
-            {blog && (
-              <a
-                href={blog}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Blog
-              </a>
-            )}
-            {website && (
-              <a
-                href={website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Website
-              </a>
-            )}
-            {showDataset && (
-              <a
-                href={dataset}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm z-depth-0"
-              >
-                Dataset
-              </a>
-            )}
+            ))}
             {detailBase !== undefined && (
               <a href={`${detailBase}/publications/${entry.key}/`} className="btn btn-sm z-depth-0">
                 Details

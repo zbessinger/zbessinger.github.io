@@ -55,7 +55,7 @@ page in a browser at phone (~390px), tablet (~768px) and desktop widths, in ligh
 | Extra content on one paper's page                       | `src/components/publications/extras/<bibkey>.astro` (rendered automatically if it exists) |
 | News items                                              | `src/content/announcements/YYYY-MM-DD-slug.md` (`date`, optional `title`)                 |
 | Blog posts                                              | `src/content/posts/<slug>.md` → `/blog/<slug>/`                                           |
-| Co-author links                                         | `src/data/coauthors.yml` (`LastName: { url, scholar, orcid }`)                            |
+| Co-author links                                         | `src/data/coauthors.yml` (`First Last: { url }`, see below)                               |
 | PDFs, posters, figures, CV, photo                       | `public/assets/...`                                                                       |
 | Redirects for old Jekyll URLs                           | `redirects` in `astro.config.mjs`                                                         |
 
@@ -88,6 +88,13 @@ Topics use a fixed vocabulary. Reuse these rather than inventing near-duplicates
 **Real Estate, Geospatial, Faces, Segmentation, Biomedical Imaging, Vision-Language.**
 A new topic should cover at least two papers. Display-only fields must be listed in
 `BIBTEX_INTERNAL_FIELDS` (`src/utils/bibtex.ts`) so they stay out of the copyable citation.
+
+### Co-author links (`src/data/coauthors.yml`)
+
+Keys are full names exactly as they appear in the bib, written `First Last` (e.g. `Sing Bing Kang`),
+because several co-authors share a last name (Li, Wang). A bare last-name key still matches as a
+fallback, so use one only for a name no other co-author has. Link each person's own homepage
+first, then a lab or company profile, then Google Scholar. Leave a person out rather than guess.
 
 ### Blog posts
 

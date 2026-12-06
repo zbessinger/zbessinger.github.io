@@ -14,7 +14,7 @@ export interface AuthorLink {
   isSelf: boolean;
 }
 
-/** One entry in coauthors.yml (keyed by last name). */
+/** One entry in coauthors.yml (keyed by full name, or by last name when unambiguous). */
 export interface CoauthorEntry {
   /** Author's personal or lab website URL. */
   url?: string;
@@ -39,7 +39,7 @@ function normalizeForMatch(str: string): string {
 /**
  * Annotate a list of author name strings with profile URLs and self-identification.
  *
- * Looks up each author's last name in coauthors.yml for a profile URL.
+ * Looks up each author in coauthors.yml by full name, then by last name.
  * Matching is case- and accent-insensitive.
  *
  * @param authorList      Names in "First Last" format (output of getAuthors()).
@@ -61,10 +61,14 @@ export function linkAuthors(
 
     const isSelf = normOwner !== '' && normLast === normOwner;
 
-    // Find coauthor entry: exact key first, then accent-normalized fallback
-    const entry: CoauthorEntry | undefined =
-      coauthors[last] ??
-      Object.entries(coauthors).find(([k]) => normalizeForMatch(k) === normLast)?.[1];
+    // Full name first ("Lichen Wang"), so authors who share a last name stay distinct;
+    // then a bare last-name key. Both comparisons are case- and accent-insensitive.
+    const normFull = normalizeForMatch(parts.join(' '));
+    const find = (target: string) =>
+      Object.entries(coauthors).find(
+        ([k]) => normalizeForMatch(k).split(/\s+/).join(' ') === target,
+      )?.[1];
+    const entry: CoauthorEntry | undefined = find(normFull) ?? find(normLast);
 
     return { name: author, url: entry?.url, isSelf };
   });

@@ -176,21 +176,22 @@ const breadcrumbLd = {
   ],
 };
 
-// Nerfies-style link buttons, in display order. Only links that exist are shown.
+// Nerfies-style link buttons. Same order as the publications list (BibSearch.tsx).
+// Only links that exist are shown.
 const linkButtons = [
   { label: 'Paper', href: pdfHref, Icon: IconPdf },
   { label: 'arXiv', href: arxiv ? `https://arxiv.org/abs/${arxiv}` : undefined, Icon: IconArxiv },
   { label: 'Supplementary', href: suppHref, Icon: IconFile },
+  { label: 'Slides', href: slidesHref, Icon: IconSlides },
+  { label: 'Poster', href: posterHref, Icon: IconImage },
+  { label: 'Video', href: video, Icon: IconYoutube },
   { label: 'Code', href: code, Icon: IconGithub },
   { label: 'Dataset', href: datasetHref, Icon: IconDatabase },
-  { label: 'Video', href: video, Icon: IconYoutube },
-  { label: 'Poster', href: posterHref, Icon: IconImage },
-  { label: 'Slides', href: slidesHref, Icon: IconSlides },
   { label: 'Website', href: website, Icon: IconGlobe },
+  { label: 'Blog', href: blog, Icon: IconPen },
   { label: 'Publisher', href: htmlLink, Icon: IconLink },
   { label: 'DOI', href: doi ? `https://doi.org/${doi}` : undefined, Icon: IconDoi },
   { label: 'HAL', href: hal ? `https://hal.science/${hal}` : undefined, Icon: IconHal },
-  { label: 'Blog', href: blog, Icon: IconPen },
 ].filter((b) => b.href);
 ---
 
