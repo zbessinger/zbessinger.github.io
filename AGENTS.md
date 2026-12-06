@@ -1,211 +1,150 @@
-# AGENTS.md — as-folio
+# AGENTS.md — zachbessinger.com
 
-Guidelines for AI agents (Claude Code, Codex, Copilot Workspace, etc.) contributing to as-folio.
+Guide for AI coding agents (Claude Code, Codex, etc.) working in this repo.
 
----
+This is **Zach Bessinger's personal academic website**, served at
+<https://zachbessinger.com>. It is built with Astro 6, TypeScript and Tailwind CSS v4 on top of the
+[as-folio](https://github.com/dadangnh/as-folio) template (MIT, license kept in
+`LICENSE-as-folio`; forked from upstream commit `6a30d3e`, 2026-08-02).
 
-## Repository layout
-
-```text
-as-folio/
-├── src/
-│   ├── config/site.ts        ← single config file (start here)
-│   ├── content/              ← collections: posts, projects, people, teaching, books, announcements
-│   ├── data/
-│   │   ├── papers.bib        ← BibTeX bibliography
-│   │   ├── coauthors.yml     ← co-author profile links (LastName: { url, scholar, orcid })
-│   │   ├── citations.yml     ← citation counts keyed by google_scholar_id (auto-updated)
-│   │   ├── cv.yml            ← RenderCV format CV
-│   │   ├── resume.json       ← JSONResume format CV
-│   │   └── repositories.yml  ← GitHub repos config
-│   ├── layouts/              ← Base.astro, Page.astro, Post.astro, Distill.astro
-│   ├── components/           ← UI components
-│   ├── pages/                ← Astro route pages
-│   └── styles/               ← global.css, _colors.css, _typography.css
-├── scripts/
-│   └── update-citations.ts   ← fetches citation counts from OpenAlex API (run via yarn citations:update)
-├── public/                   ← static assets (images, favicon, PDFs)
-├── astro.config.mjs
-├── package.json
-├── CLAUDE.md                 ← coding conventions and architecture (read this first)
-├── AGENTS.md                 ← this file
-├── README.md
-├── QUICKSTART.md
-└── CUSTOMIZE.md
-```
-
-All paths in this file are relative to the repository root.
+All content is real: the papers, news, bio and links are Zach's. Nothing here is demo data, so do
+not delete or "reset" content, and do not reintroduce template demo content.
 
 ---
 
-## Build command
+## Branches and deployment
+
+| Branch   | Role                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `source` | Default branch. A push here runs `.github/workflows/deploy.yml` → GitHub Pages.                                                                                          |
+| `master` | Built output of the **old Jekyll site**. Not used by the Astro deploy. Never commit to it; it is kept as a rollback (switch Pages back to "Deploy from branch: master"). |
+
+- Deploys need GitHub **Settings → Pages → Source: GitHub Actions**, with the custom domain
+  `zachbessinger.com` (also in `public/CNAME`). `site` in `astro.config.mjs` is
+  `https://zachbessinger.com`; `base` is empty.
+- Rollback is `git revert` on `source` and push; the workflow rebuilds that version.
+- Never push, merge to `source`, or change GitHub settings without Zach's explicit go-ahead.
+
+---
+
+## Commands
+
+Always use **yarn** (Yarn 4 via corepack). Never npm or npx. Node 24.
 
 ```bash
-yarn build        # must exit 0 before submitting any PR
+yarn dev            # preview at http://localhost:4321 (hot reload)
+yarn build          # astro build + Pagefind search index → dist/  (no network access)
+yarn astro check    # TypeScript / Astro diagnostics
+yarn lint:ci        # ESLint + Prettier check (CI)  ·  yarn lint fixes
+TZ=UTC yarn test    # Vitest unit tests (two date tests fail in non-UTC local time; CI uses UTC)
 ```
 
-Run this after every non-trivial change. If the build fails, fix it before proceeding.
+Done means: `yarn build` exits 0, `yarn astro check` reports 0 errors, `yarn lint:ci` passes,
+`TZ=UTC yarn test` passes, and `dist/pagefind/` exists. For any visual change, also look at the
+page in a browser at phone (~390px), tablet (~768px) and desktop widths, in light and dark mode.
 
 ---
 
-## What to do first
+## Where things live
 
-1. **Read `CLAUDE.md`** — coding conventions, architecture, common pitfalls
-2. **Read `src/config/site.ts`** — understand the config shape before touching features
-3. **Read `src/content.config.ts`** — understand content schemas before adding fields
-4. **Run `yarn build`** — confirm baseline passes
+| What                                                    | Where                                                                                     |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Site settings: name, socials, nav, publications options | `src/config/site.ts`                                                                      |
+| About-page bio                                          | `src/data/about.mdx`                                                                      |
+| Publications                                            | `src/data/papers.bib` (see below)                                                         |
+| Extra content on one paper's page                       | `src/components/publications/extras/<bibkey>.astro` (rendered automatically if it exists) |
+| News items                                              | `src/content/announcements/YYYY-MM-DD-slug.md` (`date`, optional `title`)                 |
+| Blog posts                                              | `src/content/posts/<slug>.md` → `/blog/<slug>/`                                           |
+| Co-author links                                         | `src/data/coauthors.yml` (`LastName: { url, scholar, orcid }`)                            |
+| PDFs, posters, figures, CV, photo                       | `public/assets/...`                                                                       |
+| Redirects for old Jekyll URLs                           | `redirects` in `astro.config.mjs`                                                         |
 
----
+Content collections are only `posts` and `announcements` (`src/content.config.ts`). The template's
+projects, people, teaching, books, repositories and CV-page features were removed on purpose.
 
-## Key rules
+### `public/assets/` paths are permanent
 
-### Package manager
+Papers, posters and figures keep the exact URLs of the old site (e.g. `/assets/papers/<key>.pdf`),
+because other sites link to them. Never rename or move files under `public/assets/`.
 
-Use `yarn`. Never `npm` or `npx`. Never `yarn add --dev` — use `yarn add -D`.
+### Publications (`src/data/papers.bib`)
 
-### Content Layer API
+Parsed at build time by the custom parser in `src/utils/bibtex.ts` (never fetch BibTeX at runtime).
+Keep the existing citation keys: they are the paper-page URLs (`/publications/<key>/`) and news items
+link to them. Fields this site uses:
 
-Use Astro 6 API: `const { Content } = await render(entry)` — not `entry.render()`.
+| Field                                                  | Meaning                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `abbr`                                                 | Venue badge, e.g. `WACV`                                                             |
+| `pdf`, `supp`, `poster`                                | URL, or a path relative to `/assets/` (e.g. `papers/<key>.pdf`, `posters/<key>.pdf`) |
+| `preview`                                              | Thumbnail/teaser file name in `/assets/images/` (e.g. `<key>.jpg`)                   |
+| `arxiv`, `website`, `html`, `code`, `dataset`, `video` | Link buttons (only shown when present)                                               |
+| `keywords`                                             | **Topics**, comma-separated (see below)                                              |
+| `selected={true}`                                      | Listed under "selected publications" on the About page                               |
+| `bibtex_show={true}`                                   | Show the BibTeX button                                                               |
+| `abstract`                                             | Shown on the paper page; write `%` as `\%` (bare `%` starts a comment)               |
 
-### CSS
+Topics use a fixed vocabulary. Reuse these rather than inventing near-duplicates:
+**Real Estate, Geospatial, Faces, Segmentation, Biomedical Imaging, Vision-Language.**
+A new topic should cover at least two papers. Display-only fields must be listed in
+`BIBTEX_INTERNAL_FIELDS` (`src/utils/bibtex.ts`) so they stay out of the copyable citation.
 
-- CSS custom properties for all theming (see `src/styles/_colors.css`)
-- Dark mode via `[data-theme='dark']` selector — never Tailwind's `dark:` prefix
-- No `innerHTML` with untrusted content — use `textContent`
+### Blog posts
 
-### Config changes
-
-Any new feature must have:
-
-- A flag in `site.ts` with a JSDoc comment
-- Documentation in `CUSTOMIZE.md`
-- Build verified to exit 0
-
-### No hardcoded persona strings
-
-**Never embed persona names, demo values, or user-visible strings directly in components.**
-All such values must originate in `src/config/site.ts` and be passed down as props.
-
-Examples of what NOT to do:
-
-```typescript
-// ❌ Wrong — hardcoded persona
-const PERSONA_LAST_NAME = 'einstein';
-
-// ❌ Wrong — hardcoded UI label
-<button>Abs</button>
-```
-
-Examples of what to do instead:
-
-```typescript
-// ✅ Correct — derived from config
-const authorLastName = site.publications.authorLastName ?? site.author.name.split(' ').pop() ?? '';
-
-// ✅ Correct — label from config
-<button>{labels.abstract ?? 'Abs'}</button>
-```
-
-This applies to publication author highlighting, search placeholders, empty-state messages, page descriptions, and any other user-visible text.
-
-### Schema changes
-
-When adding BibTeX fields, frontmatter fields, or collection fields:
-
-- Update `src/content.config.ts` with the Zod schema
-- Use `z.coerce.string()` for fields that YAML may parse as numbers (ISBN, IDs)
-- Add `optional()` with a default for fields that may not be present
+Front matter: `title`, `date`, `description`, `tags`, `categories`, optional `draft: true`.
+Drafts render only under `yarn dev` and are excluded from the production build, listings, the front
+page, RSS, sitemap and search. Any new place that lists posts must filter out
+`p.data.hidden || p.data.draft`.
 
 ---
 
-## Patterns to follow
+## Conventions
 
-### Clickable card with inner link (avoid nested `<a>`)
-
-```astro
-<div class="card" data-href={url} role="link" tabindex="0">
-  {/* inner GitHub link — real <a> */}
-  <a href={githubUrl} class="github-link" onclick="event.stopPropagation()">...</a>
-</div>
-
-<script>
-  document.querySelectorAll('[data-href]').forEach((card) => {
-    card.addEventListener('click', (e) => {
-      if (!(e.target as Element).closest('a')) {
-        window.location.href = card.dataset.href!;
-      }
-    });
-  });
-</script>
-```
-
-### Per-post CDN widget (in Post.astro)
-
-```astro
----
-const { chart_js = false } = post.data;
----
-
-{chart_js && <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer />}
-```
-
-### Analytics injection (in Base.astro)
-
-```astro
----
-const { pirsch } = site.analytics;
----
-
-{pirsch && <script defer src="https://api.pirsch.io/pa.js" data-code={pirsch} />}
-```
+- **Theming:** CSS custom properties from `src/styles/_colors.css`. Dark mode is
+  `[data-theme='dark']` on `<html>`. Never use Tailwind's `dark:` variant.
+- **Astro 6:** `const { Content } = await render(entry)`, not `entry.render()`.
+- **Icons:** `import IconGithub from '~icons/fa-brands/github'` (also `fa-solid`, `fa-regular`,
+  `academicons`). An unknown icon name fails the build.
+- **Schemas:** use `z.coerce.string()` for values YAML may parse as numbers.
+- **Security:** no `innerHTML` / `set:html` with untrusted content; use `textContent`.
+- **Scripts in `.astro` files:** vanilla JS only; `is:inline` only for pre-hydration needs.
+- Delete unused code outright; no commented-out leftovers.
 
 ---
 
-## Files you should NOT modify
+## Known pitfalls (each has bitten this repo)
 
-- `yarn.lock` — managed by yarn automatically
-- `dist/` — build output, not tracked in git
-- `.husky/` — hooks managed by husky
-
----
-
-## Files you will frequently modify
-
-| File                        | Purpose                                               |
-| --------------------------- | ----------------------------------------------------- |
-| `src/config/site.ts`        | Add feature flags, config options                     |
-| `src/content.config.ts`     | Add collection fields                                 |
-| `src/layouts/Post.astro`    | Add per-post CDN widgets                              |
-| `src/layouts/Base.astro`    | Add global scripts (analytics, consent)               |
-| `src/components/*.astro`    | New UI components                                     |
-| `src/pages/*.astro`         | New or modified pages                                 |
-| `src/content/**/*.md`       | Demo content                                          |
-| `src/data/papers.bib`       | BibTeX demo entries                                   |
-| `src/data/coauthors.yml`    | Co-author links (LastName → url/scholar/orcid)        |
-| `src/data/citations.yml`    | Citation counts; auto-updated — rarely edit manually  |
-| `scripts/update-citations.ts` | Citation fetch script; edit to change API/options   |
-| `CUSTOMIZE.md`              | Document new features                                 |
+| Symptom                                                                        | Cause / fix                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publications list empty in `yarn dev`, console says `jsxDEV is not a function` | Vite re-optimized dependencies mid-session. Add any new client-side dependency to `vite.optimizeDeps.include` in `astro.config.mjs`, then stop the server, delete `node_modules/.vite` and restart. Production builds are unaffected. |
+| Two class names glued together (`topic-chipactive`)                            | The Tailwind Prettier plugin trims leading spaces inside class strings, so `' active'` loses its space. Build class lists as arrays (see `chipClass` in `BibSearch.tsx`).                                                             |
+| Site search (⌘K) finds a match but shows nothing                               | ninja-keys re-filters results by `title` + `keywords`. Every search action must carry `keywords` (see `SearchTrigger.astro`).                                                                                                         |
+| A draft post appears publicly                                                  | A listing or route is missing the `draft` filter (see "Blog posts").                                                                                                                                                                  |
+| Author hidden behind "N more authors"                                          | `site.publications.maxAuthorLimit` is 10 on purpose; don't lower it.                                                                                                                                                                  |
+| Old links break                                                                | Keep the `redirects` map and the `feed.xml` copy step in `astro.config.mjs`, and the `public/assets/` paths.                                                                                                                          |
 
 ---
 
-## Testing
+## Citation counts
 
-```bash
-yarn test           # unit tests (Vitest)
-yarn lint           # ESLint
-yarn format         # Prettier (check only in CI)
-yarn build          # full production build + pagefind index
-```
-
-The build is the primary acceptance test. All pages must generate without errors.
+The template's automatic citation fetching (OpenAlex) is **disabled**: no `prebuild` step and no
+scheduled workflow, so builds never touch the network. `yarn citations:update`
+(`scripts/update-citations.ts`) still exists for a manual run. Don't re-enable it automatically.
 
 ---
 
-## Pull request checklist
+## Don't
 
-- [ ] `yarn build` exits 0 with 0 TypeScript errors
-- [ ] `yarn lint` passes
-- [ ] New feature has a flag in `site.ts`
-- [ ] New feature documented in `CUSTOMIZE.md`
-- [ ] New collection fields added to `src/content.config.ts`
-- [ ] Demo content updated if needed
+- Edit `yarn.lock` by hand, or commit `dist/`, `.astro/`, `node_modules/` or `test-results/`.
+- Commit to `master`, push, or deploy without being asked.
+- Move or rename anything under `public/assets/`, or change bib citation keys.
+- Remove `LICENSE-as-folio` (required by the template's MIT license).
+
+---
+
+## Reference docs
+
+- `README.md`: short overview and deploy steps.
+- `CUSTOMIZE.md`: the **upstream template's** feature reference. Useful for theme options, but it
+  also documents features removed from this site (projects, people, teaching, books, repositories,
+  CV page, citation automation). Trust this file and the code over it.
