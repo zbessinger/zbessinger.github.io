@@ -141,6 +141,24 @@ export default defineConfig({
     // An unknown icon name fails the build (unresolved import) instead of a
     // silent warning, so there is no hand-maintained include list to drift.
     plugins: [tailwindcss(), Icons({ compiler: 'astro' })],
+    // Pre-bundle every client-side dependency up front. Otherwise Vite discovers some
+    // (ninja-keys, view transitions) on the first page load and re-optimizes mid-session,
+    // which leaves the React islands (e.g. the publications list) with a mismatched React
+    // copy in `yarn dev` ("jsxDEV is not a function", empty list). Production is unaffected.
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'ninja-keys',
+        'astro/virtual-modules/transitions-router.js',
+        'astro/virtual-modules/transitions-types.js',
+        'astro/virtual-modules/transitions-events.js',
+        'astro/virtual-modules/transitions-swap-functions.js',
+      ],
+    },
     resolve: {
       alias: {
         '@components': '/src/components',

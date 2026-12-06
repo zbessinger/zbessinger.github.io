@@ -9,6 +9,7 @@ import {
   getAuthors,
   getCleanBibtex,
   getTitle,
+  getTopics,
   getVenue,
   getYear,
   parseBibtex,
@@ -52,6 +53,7 @@ const venue = getVenue(entry);
 const year = getYear(entry);
 const yearStr = year > 0 ? String(year) : undefined;
 const abstract = entry.fields.abstract;
+const topics = getTopics(entry);
 const doi = entry.fields.doi;
 const arxiv = entry.fields.arxiv;
 const hal = entry.fields.hal;
@@ -253,6 +255,22 @@ const linkButtons = [
           <p class="hero-venue">
             {[venue, yearStr].filter(Boolean).join(', ')}
             {additionalInfo && <span> · {additionalInfo}</span>}
+          </p>
+        )
+      }
+
+      {
+        topics.length > 0 && (
+          <p class="hero-topics">
+            {topics.map((t) => (
+              <a
+                href={`${site.base}/publications/?topic=${encodeURIComponent(t)}`}
+                class="topic-chip"
+                title={`All ${t} publications`}
+              >
+                {t}
+              </a>
+            ))}
           </p>
         )
       }
@@ -483,6 +501,32 @@ const linkButtons = [
     font-size: 1.05rem;
     color: var(--global-text-color-light);
     margin: 0 0 1.25rem;
+  }
+
+  .hero-topics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: -0.5rem 0 1.25rem;
+  }
+
+  .topic-chip {
+    padding: 0.15rem 0.7rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 9999px;
+    color: var(--global-text-color-light);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition:
+      border-color 0.12s,
+      color 0.12s;
+  }
+
+  .topic-chip:hover {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+    text-decoration: none;
   }
 
   .hero-annotation {

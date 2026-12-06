@@ -152,6 +152,19 @@ export function getTitle(entry: BibEntry): string {
   return (entry.fields.title ?? '').replace(/[{}]/g, '');
 }
 
+/**
+ * Get the topic tags of an entry from its `keywords` field
+ * (comma- or semicolon-separated), trimmed, de-duplicated and in written order.
+ */
+export function getTopics(entry: BibEntry): string[] {
+  const raw = entry.fields.keywords ?? '';
+  const topics = raw
+    .split(/[,;]/)
+    .map((t) => t.replace(/[{}]/g, '').trim())
+    .filter(Boolean);
+  return [...new Set(topics)];
+}
+
 /** Get a boolean custom field (returns true if value is 'true'). */
 export function getBoolField(entry: BibEntry, field: string): boolean {
   return entry.fields[field]?.toLowerCase() === 'true';
@@ -179,6 +192,7 @@ export const BIBTEX_INTERNAL_FIELDS = new Set([
   'google_scholar_id',
   'html',
   'inspirehep_id',
+  'keywords',
   'pdf',
   'poster',
   'preview',

@@ -1,7 +1,7 @@
 ---
 import type { NavItem } from '@config/site';
 import { site } from '@config/site';
-import { getAuthors, getTitle, getVenue, getYear, parseBibtex } from '@utils/bibtex';
+import { getAuthors, getTitle, getTopics, getVenue, getYear, parseBibtex } from '@utils/bibtex';
 import { getCollection } from 'astro:content';
 
 import bibRaw from '../../data/papers.bib?raw';
@@ -59,6 +59,7 @@ const publications = parseBibtex(bibRaw).map(
       getVenue(e),
       String(getYear(e)),
       e.fields.abbr ?? '',
+      getTopics(e).join(' '),
       e.fields.abstract ?? '',
     ].join(' '),
   }),
@@ -86,6 +87,8 @@ const allItems: SearchItem[] = [...publications, ...posts];
       id: item.id,
       title: item.title,
       section: item.section,
+      // ninja-keys re-filters actions by title + keywords, so keywords must be passed through
+      keywords: item.keywords ?? '',
       handler: () => {
         window.location.href = item.href;
       },
@@ -157,6 +160,9 @@ const allItems: SearchItem[] = [...publications, ...posts];
             title: item.meta?.title || item.url,
             section: 'Search Results',
             description: item.excerpt?.replace(/<[^>]*>/g, '') ?? '',
+            // Pagefind already matched the full text; include the query so ninja-keys'
+            // title/keyword filter doesn't hide results whose title lacks the term.
+            keywords: `${query} ${item.excerpt?.replace(/<[^>]*>/g, '') ?? ''}`,
             handler: () => {
               window.location.href = item.url;
             },

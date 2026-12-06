@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { CoauthorMap } from '../../utils/authors';
 import { linkAuthors } from '../../utils/authors';
@@ -8,6 +8,7 @@ import {
   getBoolField,
   getCleanBibtex,
   getTitle,
+  getTopics,
   getVenue,
   getYear,
 } from '../../utils/bibtex';
@@ -60,6 +61,15 @@ function entryUrl(entry: BibEntry): string {
   return '';
 }
 
+/**
+ * Class list for a topic chip. Built as an array rather than `' active'` because the
+ * Tailwind Prettier plugin trims leading spaces inside class-name strings, which would
+ * glue the classes together ("topic-chipactive").
+ */
+function chipClass(active: boolean): string {
+  return ['topic-chip', active ? 'active' : ''].filter(Boolean).join(' ');
+}
+
 function PublicationEntry({
   entry,
   maxAuthorLimit = 3,
@@ -73,6 +83,8 @@ function PublicationEntry({
   citations = {},
   scholarUserId = '',
   badges,
+  activeTopic,
+  onTopicClick,
 }: {
   entry: BibEntry;
   maxAuthorLimit?: number;
@@ -86,12 +98,17 @@ function PublicationEntry({
   citations?: Record<string, number>;
   scholarUserId?: string;
   badges?: BadgeConfig;
+  /** Currently selected topic filter, highlighted on the entry's chips. */
+  activeTopic?: string;
+  /** Called when a topic chip is clicked (toggles the list filter). */
+  onTopicClick?: (topic: string) => void;
 }) {
   const [abstractOpen, setAbstractOpen] = useState(false);
   const [bibtexOpen, setBibtexOpen] = useState(false);
   const [awardOpen, setAwardOpen] = useState(false);
 
   const abbr = entry.fields.abbr ?? '';
+  const topics = getTopics(entry);
   const preview = entry.fields.preview ?? '';
   const title = getTitle(entry);
   const url = entryUrl(entry);
@@ -234,6 +251,23 @@ function PublicationEntry({
               {venue && year ? ', ' : ''}
               {year || ''}
               {additionalInfo && <span style={{ marginLeft: '0.25rem' }}> · {additionalInfo}</span>}
+            </div>
+          )}
+
+          {/* Topic chips — click to filter the list by that topic */}
+          {topics.length > 0 && (
+            <div className="topics">
+              {topics.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={chipClass(activeTopic === t)}
+                  aria-pressed={activeTopic === t}
+                  onClick={() => onTopicClick?.(t)}
+                >
+                  {t}
+                </button>
+              ))}
             </div>
           )}
 
@@ -473,18 +507,49 @@ export function BibSearch({
   badges,
 }: Props) {
   const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState<string | undefined>(undefined);
+
+  // All topics with paper counts, most common first (ties alphabetical).
+  const allTopics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of entries) for (const t of getTopics(e)) counts.set(t, (counts.get(t) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [entries]);
+
+  // Read ?topic= after hydration (not during render, so server and client markup match).
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('topic');
+    if (t && allTopics.some(([name]) => name === t)) setTopic(t);
+  }, [allTopics]);
+
+  // Keep ?topic= in the URL so a filtered view can be linked and survives reloads.
+  const selectTopic = (t: string | undefined) => {
+    setTopic(t);
+    const url = new URL(window.location.href);
+    if (t) url.searchParams.set('topic', t);
+    else url.searchParams.delete('topic');
+    window.history.replaceState(window.history.state, '', url);
+  };
+  const toggleTopic = (t: string) => selectTopic(topic === t ? undefined : t);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries;
     const words = q.split(/\s+/).filter(Boolean);
     return entries.filter((entry) => {
-      const haystack = [getTitle(entry), getAuthors(entry), getVenue(entry), String(getYear(entry))]
+      if (topic && !getTopics(entry).includes(topic)) return false;
+      if (words.length === 0) return true;
+      const haystack = [
+        getTitle(entry),
+        getAuthors(entry),
+        getVenue(entry),
+        String(getYear(entry)),
+        getTopics(entry).join(' '),
+      ]
         .join(' ')
         .toLowerCase();
       return words.every((word) => haystack.includes(word));
     });
-  }, [entries, query]);
+  }, [entries, query, topic]);
 
   const byYear = useMemo(() => {
     const map = new Map<number, BibEntry[]>();
@@ -519,6 +584,29 @@ export function BibSearch({
           }}
           aria-label="Search publications"
         />
+        {allTopics.length > 0 && (
+          <div className="topic-bar" role="group" aria-label="Filter by topic">
+            <button
+              type="button"
+              className={chipClass(topic === undefined)}
+              aria-pressed={topic === undefined}
+              onClick={() => selectTopic(undefined)}
+            >
+              All
+            </button>
+            {allTopics.map(([name, count]) => (
+              <button
+                key={name}
+                type="button"
+                className={chipClass(topic === name)}
+                aria-pressed={topic === name}
+                onClick={() => toggleTopic(name)}
+              >
+                {name} <span className="topic-count">{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <p
           style={{
             marginTop: '0.375rem',
@@ -555,6 +643,8 @@ export function BibSearch({
                   citations={citations}
                   scholarUserId={scholarUserId}
                   badges={badges}
+                  activeTopic={topic}
+                  onTopicClick={toggleTopic}
                 />
               ))}
             </ol>

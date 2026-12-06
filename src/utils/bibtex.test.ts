@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { getAuthors, getBoolField, getTitle, getVenue, getYear, parseBibtex } from './bibtex';
+import {
+  getAuthors,
+  getBoolField,
+  getCleanBibtex,
+  getTitle,
+  getTopics,
+  getVenue,
+  getYear,
+  parseBibtex,
+} from './bibtex';
 
 describe('parseBibtex', () => {
   it('parses a basic article entry', () => {
@@ -242,5 +251,32 @@ describe('getVenue', () => {
   it('returns empty string when no venue fields are present', () => {
     const entry = { type: 'misc', key: 'k', fields: {} };
     expect(getVenue(entry)).toBe('');
+  });
+});
+
+describe('getTopics', () => {
+  const entry = (keywords?: string) =>
+    parseBibtex(
+      `@inproceedings{k, title={T}, year={2020}${keywords !== undefined ? `, keywords={${keywords}}` : ''}}`,
+    )[0]!;
+
+  it('splits on commas and semicolons and trims', () => {
+    expect(getTopics(entry('Geospatial,  Faces; Segmentation'))).toEqual([
+      'Geospatial',
+      'Faces',
+      'Segmentation',
+    ]);
+  });
+
+  it('drops empties and duplicates, keeping written order', () => {
+    expect(getTopics(entry('Faces, , Geospatial, Faces'))).toEqual(['Faces', 'Geospatial']);
+  });
+
+  it('returns [] when there is no keywords field', () => {
+    expect(getTopics(entry())).toEqual([]);
+  });
+
+  it('keeps topics out of the copyable BibTeX', () => {
+    expect(getCleanBibtex(entry('Faces'))).not.toContain('keywords');
   });
 });
