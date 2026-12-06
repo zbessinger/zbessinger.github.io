@@ -1,0 +1,6 @@
+# Venue / journal abbreviation -> full name mapping.
+# (Not currently read by any page; venue badges come from the `abbr` BibTeX field.)
+#
+# Format:
+#   ABBR: Full Name
+{}

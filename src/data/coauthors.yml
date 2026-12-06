@@ -1,0 +1,10 @@
+# Co-author profile links for the publications pages.
+# Key is the author's last name as it appears in the BibTeX `author` field.
+#
+# Each entry may have:
+#   url          - author's personal website or profile
+#   scholar      - Google Scholar user ID
+#   orcid        - ORCID iD
+
+Jacobs:
+  url: https://jacobsn.github.io/
