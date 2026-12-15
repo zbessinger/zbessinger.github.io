@@ -488,7 +488,7 @@
     font-weight: 600;
     letter-spacing: 0.03em;
     background-color: var(--global-theme-color);
-    color: var(--global-hover-text-color);
+    color: var(--global-on-accent-color);
   }
 
   /* ─── Bootstrap grid additions (col-sm-2, col-sm-10, row-cols) ───── */
@@ -763,7 +763,7 @@
   /* MDB danger-color-dark — use theme color so CV matches site palette */
   .danger-color-dark {
     background-color: var(--global-theme-color) !important;
-    color: #fff !important;
+    color: var(--global-on-accent-color) !important;
   }
 
   /* CV h6 headings */
@@ -828,7 +828,7 @@
     display: inline-block;
     background-color: var(--global-theme-color);
     margin-bottom: 0.5rem;
-    color: var(--global-card-bg-color) !important;
+    color: var(--global-on-accent-color) !important;
     padding: 0.2em 0.6em;
     border-radius: 3px;
     font-size: 0.7rem;
@@ -837,7 +837,7 @@
     text-transform: uppercase;
   }
   .publications ol.bibliography li .abbr abbr a {
-    color: white;
+    color: var(--global-on-accent-color);
     text-decoration: none;
   }
   .publications ol.bibliography li .preview {
@@ -886,7 +886,7 @@
   .publications .topic-chip.active {
     background: var(--global-theme-color);
     border-color: var(--global-theme-color);
-    color: var(--global-hover-text-color);
+    color: var(--global-on-accent-color);
   }
   .publications .topic-chip .topic-count {
     opacity: 0.7;
@@ -1048,7 +1048,7 @@
   .date-column .badge-date {
     display: inline-block;
     background-color: var(--global-theme-color);
-    color: #fff;
+    color: var(--global-on-accent-color);
     padding: 0.2em 0.5em;
     border-radius: 3px;
     font-size: 0.7rem;
@@ -1188,7 +1188,7 @@
   }
   .btn-calendar-toggle:hover {
     background: var(--global-theme-color);
-    color: #fff;
+    color: var(--global-on-accent-color);
   }
 }
 

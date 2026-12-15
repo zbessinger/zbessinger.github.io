@@ -49,6 +49,8 @@
   --global-theme-color: var(--user-accent-light, var(--color-purple));
   --global-hover-color: var(--user-hover-light, var(--color-purple-dark));
   --global-hover-text-color: var(--color-white);
+  /* Text on an accent-colored background (venue badges, active chips). */
+  --global-on-accent-color: var(--color-white);
   --global-dropdown-hover-bg: var(--color-purple-dark);
   --global-dropdown-hover-text: var(--color-white);
   --global-footer-bg-color: var(--color-grey-dark);
@@ -90,6 +92,8 @@ html[data-theme='dark'] {
   --global-theme-color: var(--user-accent-dark, var(--color-cyan));
   --global-hover-color: var(--user-hover-dark, var(--color-cyan));
   --global-hover-text-color: var(--color-white);
+  /* The dark-mode accent is light, so white text on it is hard to read. */
+  --global-on-accent-color: var(--color-grey-dark);
   --global-dropdown-hover-bg: rgba(38, 152, 186, 0.12);
   --global-dropdown-hover-text: var(--global-text-color);
   --global-footer-bg-color: var(--color-grey-light);

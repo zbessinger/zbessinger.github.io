@@ -380,10 +380,10 @@ export const site = {
      *   Custom hover:     { light: '#0076df', dark: '#68c0d9', hoverLight: '#0a53be', hoverDark: '#9fd8ea' }
      */
     color: {
-      light: 'auto' as string,
-      dark: 'auto' as string,
-      hoverLight: 'auto' as string,
-      hoverDark: 'auto' as string,
+      light: '#0076df' as string,
+      dark: '#68c0d9' as string,
+      hoverLight: '#0a53be' as string,
+      hoverDark: '#9fd8ea' as string,
     },
   },
 } as const;
