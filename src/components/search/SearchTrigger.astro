@@ -92,8 +92,14 @@ const allItems: SearchItem[] = [...publications, ...posts];
     };
   }
 
-  // The element persists across page navigations, so its listeners are added only once.
-  const bound = new WeakSet<HTMLElement>();
+  // Every page change replaces the ninja-keys element, so look up the current one each time.
+  // Don't add transition:persist to it: moving it drops its Esc, arrow and Enter shortcuts.
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      (document.querySelector('#ninja-search') as any)?.open?.();
+    }
+  });
 
   async function initSearch() {
     await customElements.whenDefined('ninja-keys');
@@ -118,17 +124,6 @@ const allItems: SearchItem[] = [...publications, ...posts];
         e.preventDefault();
         nk.open();
       });
-    });
-
-    if (bound.has(el)) return;
-    bound.add(el);
-
-    // ⌘K / Ctrl+K
-    document.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        nk.open();
-      }
     });
 
     // Pagefind — lazy-loaded on first search query

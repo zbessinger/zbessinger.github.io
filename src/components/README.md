@@ -253,7 +253,7 @@ Circular profile photo with configurable size and border.
 ## Search Components (`src/components/search/`)
 
 ### `SearchTrigger.astro`
-Initializes ninja-keys + Pagefind for the ⌘K command palette. Must be rendered with
-`transition:persist` to survive View Transitions.
+Initializes ninja-keys + Pagefind for the ⌘K command palette. Set up again after each View
+Transition; don't use `transition:persist` (it breaks the palette's keyboard shortcuts).
 
 No props.

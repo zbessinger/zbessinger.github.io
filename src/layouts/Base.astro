@@ -176,8 +176,8 @@ const personJsonLd = isHome ? JSON.stringify({
 
     <Navbar />
 
-    <!-- ⌘K Search (ninja-keys + Pagefind) — persisted across View Transitions -->
-    {site.features.search && <SearchTrigger transition:persist />}
+    <!-- ⌘K Search (ninja-keys + Pagefind) — set up again after each View Transition -->
+    {site.features.search && <SearchTrigger />}
 
     <main id="main-content" class="flex-1" data-pagefind-body>
       <slot />
