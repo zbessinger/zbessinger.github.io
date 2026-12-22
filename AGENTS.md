@@ -23,7 +23,8 @@ not delete or "reset" content, and do not reintroduce template demo content.
   `zachbessinger.com` (also in `public/CNAME`). `site` in `astro.config.mjs` is
   `https://zachbessinger.com`; `base` is empty.
 - Rollback is `git revert` on `source` and push; the workflow rebuilds that version.
-- Never push, merge to `source`, or change GitHub settings without Zach's explicit go-ahead.
+- Ask before committing. Never push, merge to `source`, or change GitHub settings without Zach's
+  explicit go-ahead.
 
 ---
 
@@ -42,6 +43,7 @@ yarn test           # Vitest unit tests
 Done means: `yarn build` exits 0, `yarn astro check` reports 0 errors, `yarn lint:ci` passes,
 `yarn test` passes, and `dist/pagefind/` exists. For any visual change, also look at the
 page in a browser at phone (~390px), tablet (~768px) and desktop widths, in light and dark mode.
+Playwright can drive the installed Chrome: `chromium.launch({ channel: 'chrome' })`.
 
 ---
 
@@ -61,6 +63,17 @@ page in a browser at phone (~390px), tablet (~768px) and desktop widths, in ligh
 
 Content collections are only `posts` and `announcements` (`src/content.config.ts`). The template's
 projects, people, teaching, books, repositories and CV-page features were removed on purpose.
+
+### Bio and current work
+
+Zach's role and research focus appear in three places. Update them together:
+
+- `src/data/about.mdx`: the bio and research interests
+- `src/config/site.ts`: `author.subtitle`, `description` and `blog.description`
+- `src/pages/og/[...path].png.ts`: the text on the link-preview image (`homeCard`)
+
+The wording follows Zach's LinkedIn profile. Ask Zach before adding details about work at Zillow, and
+never infer them from the publications, which lag behind the current research.
 
 ### `public/assets/` paths are permanent
 
@@ -96,12 +109,27 @@ Localization & Layout.**
 A new topic should cover at least two papers. Display-only fields must be listed in
 `BIBTEX_INTERNAL_FIELDS` (`src/utils/bibtex.ts`) so they stay out of the copyable citation.
 
+Settled choices, so don't change them unless Zach asks:
+
+- "PDF" is always the official published paper (CVF Open Access or a local copy), never arXiv.
+  "arXiv" always opens the abstract page.
+- Buttons keep one fixed order, shared by the list (`BibSearch.tsx`) and paper pages (`[key].astro`).
+- Abstracts are the official text, word for word.
+- Selected papers are TFM², ZInD-Tell, LASER, A Generative Model of Worldwide Facial Appearance, and
+  Predicting Ground-Level Scene Layout.
+- LASER's "Oral (top 4.2%)" comes from the CVPR 2022 chairs' report: 344 orals of 8,161 submissions.
+- Only Sky Segmentation has a project page (`website`). The other papers were checked.
+- Dead links were removed on purpose: the Google Drive datasets for Who Goes There and Curb Appeal,
+  the old Crossview page at UKY, and geolookbook. The Who Goes There page keeps its map video, with a
+  note that the live map is offline.
+
 ### Co-author links (`src/data/coauthors.yml`)
 
 Keys are full names exactly as they appear in the bib, written `First Last` (e.g. `Sing Bing Kang`),
 because several co-authors share a last name (Li, Wang). A bare last-name key still matches as a
 fallback, so use one only for a name no other co-author has. Link each person's own homepage
 first, then a lab or company profile, then Google Scholar. Leave a person out rather than guess.
+Eric Penner links to LinkedIn at Zach's request.
 
 ### Blog posts
 
@@ -129,15 +157,16 @@ post is published (`src/utils/nav.ts`).
 
 ## Known pitfalls (each has bitten this repo)
 
-| Symptom                                                                             | Cause / fix                                                                                                                                                                                                                           |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Publications list empty in `yarn dev`, console says `jsxDEV is not a function`      | Vite re-optimized dependencies mid-session. Add any new client-side dependency to `vite.optimizeDeps.include` in `astro.config.mjs`, then stop the server, delete `node_modules/.vite` and restart. Production builds are unaffected. |
-| Two class names glued together (`topic-chipactive`)                                 | The Tailwind Prettier plugin trims leading spaces inside class strings, so `' active'` loses its space. Build class lists as arrays (see `chipClass` in `BibSearch.tsx`).                                                             |
-| Site search (⌘K) finds a match but shows nothing                                    | ninja-keys re-filters results by `title` + `keywords`. Every search action must carry `keywords` (see `SearchTrigger.astro`).                                                                                                         |
-| A draft post appears publicly                                                       | A listing or route is missing the `draft` filter (see "Blog posts").                                                                                                                                                                  |
-| Author hidden behind "N more authors"                                               | `site.publications.maxAuthorLimit` is 10 on purpose; don't lower it.                                                                                                                                                                  |
-| A dev server is still running after an agent finishes, and `yarn dev` moves to 4322 | Astro 7 runs `astro dev` in the background when an AI agent starts it. Stop it with `yarn astro dev stop` before finishing.                                                                                                           |
-| Old links break                                                                     | Keep the `redirects` map and the `feed.xml` copy step in `astro.config.mjs`, and the `public/assets/` paths.                                                                                                                          |
+| Symptom                                                                                  | Cause / fix                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publications list empty in `yarn dev`, console says `jsxDEV is not a function`           | Vite re-optimized dependencies mid-session. Add any new client-side dependency to `vite.optimizeDeps.include` in `astro.config.mjs`, then stop the server, delete `node_modules/.vite` and restart. Production builds are unaffected. |
+| Two class names glued together (`topic-chipactive`)                                      | The Tailwind Prettier plugin trims leading spaces inside class strings, so `' active'` loses its space. Build class lists as arrays (see `chipClass` in `BibSearch.tsx`).                                                             |
+| Site search (⌘K) finds a match but shows nothing                                         | ninja-keys re-filters results by `title` + `keywords`. Every search action must carry `keywords` (see `SearchTrigger.astro`).                                                                                                         |
+| A draft post appears publicly                                                            | A listing or route is missing the `draft` filter (see "Blog posts").                                                                                                                                                                  |
+| Author hidden behind "N more authors"                                                    | `site.publications.maxAuthorLimit` is 10 on purpose; don't lower it.                                                                                                                                                                  |
+| A dev server is still running after an agent finishes, and `yarn dev` moves to 4322      | Astro 7 runs `astro dev` in the background when an AI agent starts it. Stop it with `yarn astro dev stop` before finishing.                                                                                                           |
+| A stray space before a comma, or a missing space, in an author list or other inline text | Astro 7 handles line breaks between inline elements differently, and no test catches it. Keep text and its punctuation in one expression (see the author list in `src/pages/index.astro`).                                            |
+| Old links break                                                                          | Keep the `redirects` map and the `feed.xml` copy step in `astro.config.mjs`, and the `public/assets/` paths.                                                                                                                          |
 
 ---
 
@@ -152,7 +181,7 @@ scheduled workflow, so builds never touch the network. `yarn citations:update`
 ## Don't
 
 - Edit `yarn.lock` by hand, or commit `dist/`, `.astro/`, `node_modules/` or `test-results/`.
-- Commit to `master`, push, or deploy without being asked.
+- Commit, push or deploy without being asked, and never commit to `master`.
 - Move or rename anything under `public/assets/`, or change bib citation keys.
 - Remove `LICENSE-as-folio` (required by the template's MIT license).
 
@@ -161,7 +190,5 @@ scheduled workflow, so builds never touch the network. `yarn citations:update`
 ## Reference docs
 
 - `README.md`: short overview and deploy steps.
-- `CUSTOMIZE.md`: the **upstream template's** feature reference. Useful for theme options, but it
-  also documents features removed from this site (projects, people, teaching, books, repositories,
-  CV page, citation automation, Distill, Jupyter, Giscus, newsletter, analytics, cookie consent).
-  Trust this file and the code over it.
+- [as-folio](https://github.com/dadangnh/as-folio): the upstream template's docs. They also cover features
+  removed from this site, so trust this file and the code over them.
