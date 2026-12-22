@@ -3,7 +3,7 @@
 Guide for AI coding agents (Claude Code, Codex, etc.) working in this repo.
 
 This is **Zach Bessinger's personal academic website**, served at
-<https://zachbessinger.com>. It is built with Astro 6, TypeScript and Tailwind CSS v4 on top of the
+<https://zachbessinger.com>. It is built with Astro 7, TypeScript and Tailwind CSS v4 on top of the
 [as-folio](https://github.com/dadangnh/as-folio) template (MIT, license kept in
 `LICENSE-as-folio`; forked from upstream commit `6a30d3e`, 2026-08-02).
 
@@ -117,7 +117,7 @@ post is published (`src/utils/nav.ts`).
 
 - **Theming:** CSS custom properties from `src/styles/_colors.css`. Dark mode is
   `[data-theme='dark']` on `<html>`. Never use Tailwind's `dark:` variant.
-- **Astro 6:** `const { Content } = await render(entry)`, not `entry.render()`.
+- **Astro 7:** `const { Content } = await render(entry)`, not `entry.render()`.
 - **Icons:** `import IconGithub from '~icons/fa6-brands/github'` (also `fa-solid`, `fa-regular`,
   `academicons`). An unknown icon name fails the build.
 - **Schemas:** use `z.coerce.string()` for values YAML may parse as numbers.
@@ -129,14 +129,15 @@ post is published (`src/utils/nav.ts`).
 
 ## Known pitfalls (each has bitten this repo)
 
-| Symptom                                                                        | Cause / fix                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Publications list empty in `yarn dev`, console says `jsxDEV is not a function` | Vite re-optimized dependencies mid-session. Add any new client-side dependency to `vite.optimizeDeps.include` in `astro.config.mjs`, then stop the server, delete `node_modules/.vite` and restart. Production builds are unaffected. |
-| Two class names glued together (`topic-chipactive`)                            | The Tailwind Prettier plugin trims leading spaces inside class strings, so `' active'` loses its space. Build class lists as arrays (see `chipClass` in `BibSearch.tsx`).                                                             |
-| Site search (⌘K) finds a match but shows nothing                               | ninja-keys re-filters results by `title` + `keywords`. Every search action must carry `keywords` (see `SearchTrigger.astro`).                                                                                                         |
-| A draft post appears publicly                                                  | A listing or route is missing the `draft` filter (see "Blog posts").                                                                                                                                                                  |
-| Author hidden behind "N more authors"                                          | `site.publications.maxAuthorLimit` is 10 on purpose; don't lower it.                                                                                                                                                                  |
-| Old links break                                                                | Keep the `redirects` map and the `feed.xml` copy step in `astro.config.mjs`, and the `public/assets/` paths.                                                                                                                          |
+| Symptom                                                                             | Cause / fix                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publications list empty in `yarn dev`, console says `jsxDEV is not a function`      | Vite re-optimized dependencies mid-session. Add any new client-side dependency to `vite.optimizeDeps.include` in `astro.config.mjs`, then stop the server, delete `node_modules/.vite` and restart. Production builds are unaffected. |
+| Two class names glued together (`topic-chipactive`)                                 | The Tailwind Prettier plugin trims leading spaces inside class strings, so `' active'` loses its space. Build class lists as arrays (see `chipClass` in `BibSearch.tsx`).                                                             |
+| Site search (⌘K) finds a match but shows nothing                                    | ninja-keys re-filters results by `title` + `keywords`. Every search action must carry `keywords` (see `SearchTrigger.astro`).                                                                                                         |
+| A draft post appears publicly                                                       | A listing or route is missing the `draft` filter (see "Blog posts").                                                                                                                                                                  |
+| Author hidden behind "N more authors"                                               | `site.publications.maxAuthorLimit` is 10 on purpose; don't lower it.                                                                                                                                                                  |
+| A dev server is still running after an agent finishes, and `yarn dev` moves to 4322 | Astro 7 runs `astro dev` in the background when an AI agent starts it. Stop it with `yarn astro dev stop` before finishing.                                                                                                           |
+| Old links break                                                                     | Keep the `redirects` map and the `feed.xml` copy step in `astro.config.mjs`, and the `public/assets/` paths.                                                                                                                          |
 
 ---
 

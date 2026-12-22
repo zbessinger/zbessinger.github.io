@@ -1,6 +1,6 @@
 # CLAUDE.md — zachbessinger.com
 
-Zach Bessinger's personal academic website (Astro 6 on the as-folio template). The full project
+Zach Bessinger's personal academic website (Astro 7 on the as-folio template). The full project
 guide is shared with other AI agents and lives in `AGENTS.md`, imported here:
 
 @AGENTS.md

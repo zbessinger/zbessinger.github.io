@@ -36,11 +36,11 @@
     "citations:update": "node --strip-types scripts/update-citations.ts"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.2.0",
-    "@astrojs/mdx": "^6.0.0",
-    "@astrojs/partytown": "^2.1.7",
-    "@astrojs/react": "^5.0.7",
-    "@astrojs/rss": "^4.0.18",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8",
+    "@astrojs/partytown": "^2.1.9",
+    "@astrojs/react": "^7",
+    "@astrojs/rss": "^4.0.20",
     "@fontsource/roboto": "^5.2.10",
     "@fontsource/roboto-condensed": "^5.2.8",
     "@fontsource/source-code-pro": "^5.2.7",
@@ -49,7 +49,7 @@
     "@iconify-json/fa-solid": "^1.2.2",
     "@iconify-json/fa6-brands": "^1.2.6",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^6.4.8",
+    "astro": "^7.5.3",
     "js-yaml": "^4.2.0",
     "medium-zoom": "^1.1.0",
     "ninja-keys": "^1.2.2",
@@ -59,12 +59,12 @@
     "rehype-external-links": "^3.0.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "satori": "^0.26.0",
-    "sharp": "^0.34.2",
+    "satori": "^0.67.1",
+    "sharp": "^0.35.6",
     "unplugin-icons": "^23.0.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.9",
+    "@astrojs/check": "^0.9.12",
     "@commitlint/cli": "^21.0.0",
     "@commitlint/config-conventional": "^21.0.0",
     "@eslint/js": "^10.0.0",
@@ -77,7 +77,7 @@
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "^5",
     "astro-eslint-parser": "^1.4.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.8",
@@ -87,7 +87,7 @@
     "eslint-plugin-react-hooks": "^7.0.0",
     "eslint-plugin-simple-import-sort": "^13.0.0",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "happy-dom": "^20.10.6",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.0",
     "pagefind": "^1.5.2",
@@ -97,7 +97,7 @@
     "tailwindcss": "^4.3.1",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.61.1",
-    "vitest": "^4.1.9"
+    "vitest": "^5"
   },
   "private": true
 }

@@ -88,8 +88,7 @@ export const site = {
     scholar_userid: 'vQ_12SsAAAAJ' as string | undefined,
     /** Full Semantic Scholar author profile URL. */
     semantic_scholar_url: 'https://www.semanticscholar.org/author/Zachary-Bessinger/2446364' as
-      | string
-      | undefined,
+      string | undefined,
     /** Full dblp author profile URL. */
     dblp_url: 'https://dblp.org/pid/126/4569.html' as string | undefined,
     orcid_id: undefined as string | undefined,

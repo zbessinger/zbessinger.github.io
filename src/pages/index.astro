@@ -140,12 +140,10 @@ const renderedAnnouncements = await Promise.all(
                       </a>
                       <br />
                       <span style="color: var(--global-text-color-light);">
-                        {authorLinks.map((al, i) => (
-                          <>
-                            {al.isSelf ? <em class="self-author">{al.name}</em> : al.name}
-                            {i < authorLinks.length - 1 && ', '}
-                          </>
-                        ))}
+                        {authorLinks.map((al, i) => [
+                          i > 0 && ', ',
+                          al.isSelf ? <em class="self-author">{al.name}</em> : al.name,
+                        ])}
                       </span>
                       {(venue || year) && (
                         <>
