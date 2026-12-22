@@ -119,12 +119,7 @@ export default tseslint.config(
   // HTML entities in JSX attributes, adjacent JSX in ternaries) — disable prettier rule only.
   // This override must come AFTER the Astro files block to take precedence.
   {
-    files: [
-      'src/layouts/Base.astro',
-      'src/layouts/Post.astro',
-      'src/pages/cv.astro',
-      'src/components/Giscus.astro',
-    ],
+    files: ['src/layouts/Base.astro', 'src/layouts/Post.astro', 'src/pages/cv.astro'],
     rules: { 'prettier/prettier': 'off' },
   },
 );

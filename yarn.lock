@@ -307,16 +307,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/partytown@npm:^2.1.9":
-  version: 2.1.9
-  resolution: "@astrojs/partytown@npm:2.1.9"
-  dependencies:
-    "@qwik.dev/partytown": "npm:^1.0.1"
-    mrmime: "npm:^2.0.1"
-  checksum: 10c0/e59904275191335fb6fb5650472b97d48d1c13e91d734775cbb826a39e42248de3ea6f71d5eb851bc98a388c24d15db394ba07fc6365d4e51cc74aadebb72060
-  languageName: node
-  linkType: hard
-
 "@astrojs/prism@npm:^4.1.2":
   version: 4.1.2
   resolution: "@astrojs/prism@npm:4.1.2"
@@ -1812,15 +1802,6 @@ __metadata:
   bin:
     playwright: cli.js
   checksum: 10c0/4b1f0bb01762a97bd96c1d83e425a90537dd116ce0322439d1ba005525733cee1a05ab54f8a68f76b00a264ec5177e46b276028a6a002f7e2c31154afd61cb95
-  languageName: node
-  linkType: hard
-
-"@qwik.dev/partytown@npm:^1.0.1":
-  version: 1.0.6
-  resolution: "@qwik.dev/partytown@npm:1.0.6"
-  bin:
-    partytown: bin/partytown.cjs
-  checksum: 10c0/81196a25269643ba77472fb85dfbed9bae0daf923692733b7f1de93c589b0549c86f995a2ce98f4ed89a3efbe1878c9baa10fd5b4bb845e83f842919fc4319c2
   languageName: node
   linkType: hard
 
@@ -10282,7 +10263,6 @@ __metadata:
     "@astrojs/check": "npm:^0.9.12"
     "@astrojs/markdown-remark": "npm:^7.4.0"
     "@astrojs/mdx": "npm:^8"
-    "@astrojs/partytown": "npm:^2.1.9"
     "@astrojs/react": "npm:^7"
     "@astrojs/rss": "npm:^4.0.20"
     "@commitlint/cli": "npm:^21.0.0"

@@ -163,4 +163,5 @@ scheduled workflow, so builds never touch the network. `yarn citations:update`
 - `README.md`: short overview and deploy steps.
 - `CUSTOMIZE.md`: the **upstream template's** feature reference. Useful for theme options, but it
   also documents features removed from this site (projects, people, teaching, books, repositories,
-  CV page, citation automation). Trust this file and the code over it.
+  CV page, citation automation, Distill, Jupyter, Giscus, newsletter, analytics, cookie consent).
+  Trust this file and the code over it.

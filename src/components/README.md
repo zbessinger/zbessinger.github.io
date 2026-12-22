@@ -7,7 +7,7 @@ Component inventory for the as-folio template. Components are organized by domai
 ## Layout Components (`src/layouts/`)
 
 ### `Base.astro`
-Root HTML shell used by all pages. Manages `<head>`, meta tags, analytics, dark mode,
+Root HTML shell used by all pages. Manages `<head>`, meta tags, dark mode,
 View Transitions, and global scripts.
 
 **Props:**
@@ -35,22 +35,12 @@ passes all props through.
 
 ### `Post.astro`
 Blog post layout with reading progress bar, TOC sidebar, related posts, social sharing,
-Giscus comments, and per-post CDN widget injection.
+and per-post CDN widget injection.
 
 **Props:**
 - `post: CollectionEntry<'posts'>` — The post entry from the `posts` collection
 - `headings?: MarkdownHeading[]` — Headings array (passed from MDX `getHeadings()` or
   Astro's `render()` result) used to build the TOC
-
----
-
-### `Distill.astro`
-Distill-style article layout for long-form research posts. Mirrors the Distill
-publication format with side-notes and bibliography support.
-
-**Props:**
-- `post: CollectionEntry<'posts'>` — Post data (must have `distill: true` in frontmatter)
-- `headings?: MarkdownHeading[]`
 
 ---
 
@@ -91,24 +81,8 @@ No props — embedded inside `Navbar.astro`.
 
 ---
 
-### `Giscus.astro`
-Giscus (GitHub Discussions) comment widget. Reads all configuration from `site.giscus`.
-Only renders when `site.giscus.enabled` is `true`.
-
-No props.
-
----
-
 ### `SocialLinks.astro`
 Row of social icon links (GitHub, ORCID, Scholar, etc.). Reads from `site.socials`.
-
-No props.
-
----
-
-### `Newsletter.astro`
-Loops.so newsletter subscription form. Only visible when `site.features.newsletter`
-is `true` and `site.newsletter.endpoint` is configured.
 
 No props.
 
@@ -164,14 +138,6 @@ HTML5 `<audio>` player with a minimal UI.
 
 **Props:**
 - `src: string` — Audio file URL
-
----
-
-### `JupyterNotebook.astro`
-Renders a Jupyter notebook (`.ipynb`) as HTML inside a post.
-
-**Props:**
-- `src: string` — Path to the `.ipynb` file (relative to `public/`)
 
 ---
 

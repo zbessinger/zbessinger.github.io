@@ -2,8 +2,6 @@
 import PostMeta from '@components/blog/PostMeta.astro';
 import RelatedPosts from '@components/blog/RelatedPosts.astro';
 import SocialShare from '@components/blog/SocialShare.astro';
-import Giscus from '@components/Giscus.astro';
-import Newsletter from '@components/Newsletter.astro';
 import ReadingProgress from '@components/ReadingProgress.astro';
 import TOC from '@components/TOC.astro';
 import { site } from '@config/site';
@@ -175,9 +173,6 @@ const jsonLd = {
           <slot />
         </div>
 
-        <!-- Newsletter CTA (shown after post body when feature is enabled) -->
-        {site.features.newsletter && <Newsletter />}
-
         <!-- Social sharing links -->
         {
           site.features.socialShare && (
@@ -187,9 +182,6 @@ const jsonLd = {
 
         <!-- Related posts -->
         {related.length > 0 && <RelatedPosts posts={related} />}
-
-        <!-- Comments -->
-        {site.giscus.enabled && <Giscus />}
       </article>
     </div>
   </div>

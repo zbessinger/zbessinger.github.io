@@ -3,7 +3,6 @@ import { copyFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
-import partytown from '@astrojs/partytown';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
@@ -125,16 +124,7 @@ export default defineConfig({
       'github-profile-trophy.vercel.app',
     ],
   },
-  integrations: [
-    react(),
-    mdx(),
-    partytown({
-      config: {
-        forward: ['dataLayer.push'],
-      },
-    }),
-    legacyFeed(),
-  ],
+  integrations: [react(), mdx(), legacyFeed()],
   vite: {
     // Icons are provided by unplugin-icons: each icon is a static
     // `~icons/<collection>/<name>` import compiled to a zero-JS inline SVG.

@@ -1432,7 +1432,6 @@ body[data-tooltips] [data-tooltip]:focus-within::before {
   /* Hide navigation and interactive elements */
   nav,
   #back-to-top,
-  .newsletter-section,
   .search-trigger,
   footer,
   .reading-progress,

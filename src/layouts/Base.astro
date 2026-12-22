@@ -114,7 +114,7 @@ const personJsonLd = isHome ? JSON.stringify({
       )
     }
 
-    <!-- Analytics verification tags -->
+    <!-- Search engine verification tags -->
     {
       site.analytics.googleVerification && (
         <meta name="google-site-verification" content={site.analytics.googleVerification} />
@@ -123,58 +123,6 @@ const personJsonLd = isHome ? JSON.stringify({
     {
       site.analytics.bingVerification && (
         <meta name="msvalidate.01" content={site.analytics.bingVerification} />
-      )
-    }
-
-    <!-- GA4 via Partytown (production only) -->
-    {
-      import.meta.env.PROD && site.analytics.ga4 && (
-        <>
-          <script
-            type="text/partytown"
-            src={`https://www.googletagmanager.com/gtag/js?id=${site.analytics.ga4}`}
-          />
-          <script type="text/partytown" define:vars={{ ga4: site.analytics.ga4 }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
-            }
-            gtag('js', new Date());
-            gtag('config', ga4);
-          </script>
-        </>
-      )
-    }
-
-    <!-- Cronitor RUM -->
-    {
-      import.meta.env.PROD && site.analytics.cronitor && (
-        <script
-          define:vars={{ siteId: site.analytics.cronitor }}
-          is:inline
-        >{`!function(p,a,t,h,w,n,k){p.cronitor||(p.cronitor=function(){(p.cronitor.q=p.cronitor.q||[]).push(arguments)}),h=a.getElementsByTagName("script")[0],(k=a.createElement("script")).setAttribute("async",!0),k.setAttribute("src","https://rum.cronitor.io/script.js"),k.setAttribute("data-site-id",siteId),h.parentNode.insertBefore(k,h)}(window,document);`}</script>
-      )
-    }
-
-    <!-- Pirsch analytics -->
-    {
-      import.meta.env.PROD && site.analytics.pirsch && (
-        <script
-          defer
-          src="https://api.pirsch.io/pa.js"
-          id="pianjs"
-          data-code={site.analytics.pirsch}
-        ></script>
-      )
-    }
-
-    <!-- OpenPanel analytics -->
-    {
-      import.meta.env.PROD && site.analytics.openpanel && (
-        <script
-          define:vars={{ clientId: site.analytics.openpanel }}
-          is:inline
-        >{`(function(w,d,s){var c=d.createElement(s);c.src="https://openpanel.dev/op1.js";c.defer=true;c.setAttribute("data-client-id",clientId);d.head.appendChild(c);})(window,document,"script");`}</script>
       )
     }
 
@@ -235,61 +183,7 @@ const personJsonLd = isHome ? JSON.stringify({
       <slot />
     </main>
 
-    <!-- Newsletter (shown in footer area if enabled) -->
-    {site.features.newsletter && <slot name="newsletter" />}
-
     {site.footer.position !== 'hidden' && <Footer />}
-
-    <!-- Cookie consent (vanilla-cookieconsent via CDN) -->
-    {
-      site.features.cookieConsent && (
-        <>
-          <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.1/dist/cookieconsent.css"
-          />
-          <script
-            src="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.0.1/dist/cookieconsent.umd.js"
-            defer
-          ></script>
-          <script is:inline>{`
-            window.addEventListener('load', function() {
-              if (typeof CookieConsent === 'undefined') return;
-              CookieConsent.run({
-                categories: {
-                  necessary: { enabled: true, readOnly: true },
-                  analytics: {}
-                },
-                language: {
-                  default: 'en',
-                  translations: {
-                    en: {
-                      consentModal: {
-                        title: 'We use cookies',
-                        description: 'This site uses cookies to improve your experience and analyze traffic.',
-                        acceptAllBtn: 'Accept all',
-                        acceptNecessaryBtn: 'Reject all',
-                        showPreferencesBtn: 'Manage preferences'
-                      },
-                      preferencesModal: {
-                        title: 'Cookie preferences',
-                        acceptAllBtn: 'Accept all',
-                        acceptNecessaryBtn: 'Reject all',
-                        savePreferencesBtn: 'Save preferences',
-                        sections: [
-                          { title: 'Necessary cookies', description: 'Required for the site to function.', linkedCategory: 'necessary' },
-                          { title: 'Analytics cookies', description: 'Help us understand how visitors interact with the site.', linkedCategory: 'analytics' }
-                        ]
-                      }
-                    }
-                  }
-                }
-              });
-            });
-          `}</script>
-        </>
-      )
-    }
 
     <!-- Back to top button -->
     <button id="back-to-top" aria-label="Back to top" title="Back to top">

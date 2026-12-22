@@ -19,25 +19,6 @@
     "lastmod": { "type": "string", "format": "date", "description": "Last modified date — shown in header and JSON-LD dateModified" },
     "redirect": { "type": "string", "format": "uri", "description": "Redirect to this URL instead of rendering content" },
     "image": { "type": "string", "description": "Hero/thumbnail image path" },
-    "distill": { "type": "boolean", "default": false, "description": "Render as a Distill article" },
-    "distillAuthors": {
-      "type": "array",
-      "description": "Authors for Distill-style posts",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": { "type": "string" },
-          "url": { "type": "string", "format": "uri" },
-          "affiliations": {
-            "type": "object",
-            "properties": { "name": { "type": "string" } }
-          }
-        },
-        "required": ["name"]
-      }
-    },
-    "bibliography": { "type": "string", "description": "BibTeX bibliography file reference for Distill posts" },
-    "citation_key": { "type": "string", "description": "Citation key for this post" },
     "mermaid": { "type": "boolean", "default": false, "description": "Load Mermaid diagram rendering" },
     "chart_js": { "type": "boolean", "default": false, "description": "Load Chart.js" },
     "echarts": { "type": "boolean", "default": false, "description": "Load Apache ECharts" },
