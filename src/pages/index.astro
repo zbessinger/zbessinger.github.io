@@ -4,7 +4,9 @@ import SocialLinks from '@components/SocialLinks.astro';
 import { site } from '@config/site';
 import Base from '@layouts/Base.astro';
 import { linkAuthors } from '@utils/authors';
+import { withBase } from '@utils/base';
 import { getAuthors, getBoolField, getTitle, getVenue, getYear, parseBibtex } from '@utils/bibtex';
+import { formatDate } from '@utils/date';
 import { getCollection, render } from 'astro:content';
 
 import AboutContent from '../data/about.mdx';
@@ -29,8 +31,7 @@ const allPosts = site.latestPosts.enabled
       .slice(0, site.latestPosts.limit)
   : [];
 
-const formatDate = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const newsDate = (d: Date) => formatDate(d, { year: 'numeric', month: 'short', day: 'numeric' });
 
 // Selected publications
 const selectedPapers = site.selectedPapers.enabled
@@ -88,6 +89,94 @@ const renderedAnnouncements = await Promise.all(
         )
       }
 
+      <!-- Selected publications -->
+      {
+        site.selectedPapers.enabled && selectedPapers.length > 0 && (
+          <section class="mt-8">
+            <h2 style="color: var(--global-text-color); border-bottom: 1px solid var(--global-divider-color); padding-bottom: 0.3rem;">
+              <a href={`${site.base}/publications/`} style="color: inherit; text-decoration: none;">
+                selected publications
+              </a>
+            </h2>
+            <ol class="mx-0 mt-4 mb-0 list-none p-0">
+              {selectedPapers.map((entry) => {
+                const title = getTitle(entry);
+                const authorLinks = linkAuthors(
+                  getAuthors(entry).split(', ').filter(Boolean),
+                  {},
+                  authorLastName,
+                );
+                const venue = getVenue(entry);
+                const year = getYear(entry);
+                const abbr = entry.fields.abbr;
+                // A project page (`website`) replaces the built paper page.
+                const website = entry.fields.website;
+                const url = website ?? `${site.base}/publications/${entry.key}/`;
+                const award = entry.fields.award;
+                const figure = entry.fields.thumbnail ?? entry.fields.preview;
+                const linkAttrs = {
+                  href: url,
+                  target: website ? '_blank' : undefined,
+                  rel: website ? 'noopener noreferrer' : undefined,
+                };
+                return (
+                  <li class="selected-paper text-sm">
+                    {figure && (
+                      <a {...linkAttrs} class="selected-figure" tabindex="-1" aria-hidden="true">
+                        <img
+                          src={withBase(`${site.publications.previewDir}${figure}`)}
+                          alt=""
+                          loading="lazy"
+                        />
+                      </a>
+                    )}
+                    <div class="selected-text">
+                      {abbr && <span class="badge-abbr mr-2">{abbr}</span>}
+                      <a
+                        {...linkAttrs}
+                        style="color: var(--global-text-color); font-weight: 600; text-decoration: none;"
+                      >
+                        {title}
+                      </a>
+                      <br />
+                      <span style="color: var(--global-text-color-light);">
+                        {authorLinks.map((al, i) => (
+                          <>
+                            {al.isSelf ? <em class="self-author">{al.name}</em> : al.name}
+                            {i < authorLinks.length - 1 && ', '}
+                          </>
+                        ))}
+                      </span>
+                      {(venue || year) && (
+                        <>
+                          {' · '}
+                          <em style="color: var(--global-text-color-light);">
+                            {[venue, year].filter(Boolean).join(', ')}
+                          </em>
+                        </>
+                      )}
+                      {award && (
+                        <span class="badge-abbr badge-award ml-2">
+                          {entry.fields.award_name ?? '🏆'}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <p class="mt-2 text-sm">
+              <a
+                href={`${site.base}/publications/`}
+                style="color: var(--global-theme-color); text-decoration: none;"
+              >
+                Full publication list &rarr;
+              </a>
+            </p>
+          </section>
+        )
+      }
+
       <!-- Announcements / News -->
       {
         site.announcements.enabled && allAnnouncements.length > 0 && (
@@ -103,7 +192,7 @@ const renderedAnnouncements = await Promise.all(
                   {renderedAnnouncements.map(({ item, rendered: { Content } }) => (
                     <tr style="border-bottom: 1px solid var(--global-divider-color);">
                       <td style="padding: 0.5rem 1rem 0.5rem 0; white-space: nowrap; vertical-align: top; color: var(--global-text-color-light); font-size: 0.8rem;">
-                        {formatDate(item.data.date)}
+                        {newsDate(item.data.date)}
                       </td>
                       <td style="padding: 0.5rem 0; font-size: 0.9rem; color: var(--global-text-color);">
                         <Content />
@@ -135,7 +224,7 @@ const renderedAnnouncements = await Promise.all(
                   {allPosts.map((post) => (
                     <tr style="border-bottom: 1px solid var(--global-divider-color);">
                       <td style="padding: 0.5rem 1rem 0.5rem 0; white-space: nowrap; vertical-align: top; color: var(--global-text-color-light); font-size: 0.8rem;">
-                        {formatDate(post.data.date)}
+                        {newsDate(post.data.date)}
                       </td>
                       <td style="padding: 0.5rem 0; font-size: 0.9rem;">
                         <a
@@ -150,79 +239,6 @@ const renderedAnnouncements = await Promise.all(
                 </tbody>
               </table>
             </div>
-          </section>
-        )
-      }
-
-      <!-- Selected publications -->
-      {
-        site.selectedPapers.enabled && selectedPapers.length > 0 && (
-          <section class="mt-8">
-            <h2 style="color: var(--global-text-color); border-bottom: 1px solid var(--global-divider-color); padding-bottom: 0.3rem;">
-              <a href={`${site.base}/publications/`} style="color: inherit; text-decoration: none;">
-                selected publications
-              </a>
-            </h2>
-            <ol class="m-0 list-none p-0">
-              {selectedPapers.map((entry) => {
-                const title = getTitle(entry);
-                const authorLinks = linkAuthors(
-                  getAuthors(entry).split(', ').filter(Boolean),
-                  {},
-                  authorLastName,
-                );
-                const venue = getVenue(entry);
-                const year = getYear(entry);
-                const abbr = entry.fields.abbr;
-                // A project page (`website`) replaces the built paper page.
-                const website = entry.fields.website;
-                const url = website ?? `${site.base}/publications/${entry.key}/`;
-                const award = entry.fields.award;
-                return (
-                  <li class="mb-4 text-sm" style="line-height: 1.6;">
-                    {abbr && <span class="badge-abbr mr-2">{abbr}</span>}
-                    <a
-                      href={url}
-                      target={website ? '_blank' : undefined}
-                      rel={website ? 'noopener noreferrer' : undefined}
-                      style="color: var(--global-text-color); font-weight: 600; text-decoration: none;"
-                    >
-                      {title}
-                    </a>
-                    <br />
-                    <span style="color: var(--global-text-color-light);">
-                      {authorLinks.map((al, i) => (
-                        <>
-                          {al.isSelf ? <em class="self-author">{al.name}</em> : al.name}
-                          {i < authorLinks.length - 1 && ', '}
-                        </>
-                      ))}
-                    </span>
-                    {(venue || year) && (
-                      <>
-                        {' · '}
-                        <em style="color: var(--global-text-color-light);">
-                          {[venue, year].filter(Boolean).join(', ')}
-                        </em>
-                      </>
-                    )}
-                    {award && (
-                      <span class="badge-abbr ml-2" style="background-color: #f59e0b;">
-                        {entry.fields.award_name ?? '🏆'}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-            <p class="mt-2 text-sm">
-              <a
-                href={`${site.base}/publications/`}
-                style="color: var(--global-theme-color); text-decoration: none;"
-              >
-                Full publication list &rarr;
-              </a>
-            </p>
           </section>
         )
       }
@@ -246,6 +262,41 @@ const renderedAnnouncements = await Promise.all(
     color: var(--global-text-color);
     font-style: normal;
     font-weight: 600;
+  }
+  .selected-paper {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+  .selected-figure {
+    flex: 0 0 200px;
+    height: 120px;
+    overflow: hidden;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 4px;
+    background-color: #fff;
+  }
+  .selected-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .selected-text {
+    min-width: 0;
+  }
+  @media (max-width: 575.98px) {
+    .selected-paper {
+      flex-direction: column;
+      gap: 0.6rem;
+      align-items: stretch;
+      margin-bottom: 1.75rem;
+    }
+    .selected-figure {
+      flex-basis: auto;
+      height: 180px;
+    }
   }
   .desc {
     font-size: 1rem;

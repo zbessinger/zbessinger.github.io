@@ -199,6 +199,7 @@ export const BIBTEX_INTERNAL_FIELDS = new Set([
   'selected',
   'slides',
   'supp',
+  'thumbnail',
   'video',
   'website',
 ]);

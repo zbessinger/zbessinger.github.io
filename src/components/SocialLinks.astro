@@ -9,17 +9,18 @@ import IconInspire from '~icons/academicons/inspire';
 import IconOrcid from '~icons/academicons/orcid';
 import IconResearchgate from '~icons/academicons/researchgate';
 import IconSemanticScholar from '~icons/academicons/semantic-scholar';
-import IconGithub from '~icons/fa-brands/github';
-import IconGitlab from '~icons/fa-brands/gitlab';
-import IconInstagram from '~icons/fa-brands/instagram';
-import IconLinkedin from '~icons/fa-brands/linkedin';
-import IconMastodon from '~icons/fa-brands/mastodon';
-import IconMedium from '~icons/fa-brands/medium';
-import IconTwitter from '~icons/fa-brands/twitter';
-import IconYoutube from '~icons/fa-brands/youtube';
 import IconEnvelope from '~icons/fa-solid/envelope';
 import IconFilePdf from '~icons/fa-solid/file-pdf';
 import IconRss from '~icons/fa-solid/rss';
+import IconBluesky from '~icons/fa6-brands/bluesky';
+import IconGithub from '~icons/fa6-brands/github';
+import IconGitlab from '~icons/fa6-brands/gitlab';
+import IconInstagram from '~icons/fa6-brands/instagram';
+import IconLinkedin from '~icons/fa6-brands/linkedin';
+import IconMastodon from '~icons/fa6-brands/mastodon';
+import IconMedium from '~icons/fa6-brands/medium';
+import IconX from '~icons/fa6-brands/x-twitter';
+import IconYoutube from '~icons/fa6-brands/youtube';
 
 interface Props {
   /** Additional CSS classes for the container */
@@ -46,7 +47,7 @@ if (s.x_username) {
   links.push({
     href: `https://x.com/${s.x_username}`,
     label: 'X (Twitter)',
-    Icon: IconTwitter,
+    Icon: IconX,
   });
 }
 if (s.linkedin_username) {
@@ -136,7 +137,7 @@ if (s.bluesky_handle) {
   links.push({
     href: `https://bsky.app/profile/${s.bluesky_handle}`,
     label: 'Bluesky',
-    Icon: IconTwitter,
+    Icon: IconBluesky,
   });
 }
 if (s.medium_username) {

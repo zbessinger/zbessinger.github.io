@@ -7,6 +7,7 @@ import Newsletter from '@components/Newsletter.astro';
 import ReadingProgress from '@components/ReadingProgress.astro';
 import TOC from '@components/TOC.astro';
 import { site } from '@config/site';
+import { formatDate } from '@utils/date';
 import { relatedPosts } from '@utils/posts';
 import { readingTime as calcReadingTime } from '@utils/reading-time';
 import type { MarkdownHeading } from 'astro';
@@ -32,7 +33,7 @@ const {
 const effectiveRobots = draft ? 'noindex, nofollow' : robots;
 
 const lastmodFormatted = lastmod
-  ? lastmod.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  ? formatDate(lastmod)
   : null;
 
 const rt = post.body ? calcReadingTime(post.body, site.blog.wordsPerMinute) : 1;

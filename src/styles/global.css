@@ -402,6 +402,11 @@
   .profile {
     width: 100%;
   }
+  @media (max-width: 575.98px) {
+    .profile {
+      margin-bottom: 1rem;
+    }
+  }
   .profile .more-info {
     margin-bottom: 5px;
     margin-top: 5px;
@@ -489,6 +494,10 @@
     letter-spacing: 0.03em;
     background-color: var(--global-theme-color);
     color: var(--global-on-accent-color);
+  }
+  .badge-award {
+    background-color: var(--award-color);
+    color: var(--on-award-color);
   }
 
   /* ─── Bootstrap grid additions (col-sm-2, col-sm-10, row-cols) ───── */
@@ -970,10 +979,9 @@
   }
   .publications ol.bibliography li .links a.award.btn,
   .publications ol.bibliography li .links button.award.btn {
-    /* Same amber as the award badges on the front page and paper pages. */
-    background: #f59e0b;
-    border-color: #f59e0b;
-    color: #fff;
+    background: var(--award-color);
+    border-color: var(--award-color);
+    color: var(--on-award-color);
     font-weight: 600;
   }
   .publications ol.bibliography li .hidden {
@@ -1198,6 +1206,10 @@
   .prose {
     color: var(--global-text-color);
     line-height: 1.7;
+  }
+
+  .prose p + p {
+    margin-top: 1rem;
   }
 
   .prose a {

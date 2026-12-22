@@ -49,7 +49,7 @@ const featuredCols = pinnedPosts.length >= 3 ? '3' : '2';
 // Group posts by year
 const postsByYear = new Map<number, typeof posts>();
 for (const post of posts) {
-  const year = post.data.date.getFullYear();
+  const year = post.data.date.getUTCFullYear();
   if (!postsByYear.has(year)) postsByYear.set(year, []);
   postsByYear.get(year)!.push(post);
 }
@@ -104,7 +104,7 @@ const postYears = [...postsByYear.keys()].sort((a, b) => b - a);
           <div class={`row row-cols-${featuredCols}`}>
             {pinnedPosts.map((post) => {
               const mins = post.body ? readingTime(post.body, site.blog.wordsPerMinute) : 1;
-              const year = post.data.date.getFullYear();
+              const year = post.data.date.getUTCFullYear();
               return (
                 <div class="col mb-4">
                   <a href={`${base}/blog/${post.id}/`}>

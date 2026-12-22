@@ -1,6 +1,7 @@
 ---
 import type { NavDropdown, NavItem, NavLeaf } from '@config/site';
 import { site } from '@config/site';
+import { getNavItems } from '@utils/nav';
 
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -25,7 +26,7 @@ function hasActiveChild(item: NavDropdown): boolean {
   return item.children.some((c) => isActive(c.href));
 }
 
-const items = site.navbar.items;
+const items = await getNavItems();
 ---
 
 <nav

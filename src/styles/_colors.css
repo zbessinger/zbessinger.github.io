@@ -51,6 +51,9 @@
   --global-hover-text-color: var(--color-white);
   /* Text on an accent-colored background (venue badges, active chips). */
   --global-on-accent-color: var(--color-white);
+  /* Award badges: amber with dark text, in both themes (about 8:1 contrast). */
+  --award-color: #f59e0b;
+  --on-award-color: #1f1300;
   --global-dropdown-hover-bg: var(--color-purple-dark);
   --global-dropdown-hover-text: var(--color-white);
   --global-footer-bg-color: var(--color-grey-dark);

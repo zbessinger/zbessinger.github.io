@@ -1,8 +1,7 @@
 name: CI
 
+# Pushes to `source` run the same checks in deploy.yml before publishing.
 on:
-  push:
-    branches: [source]
   pull_request:
     branches: [source]
 

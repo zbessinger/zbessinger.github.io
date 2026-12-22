@@ -16,7 +16,7 @@ not delete or "reset" content, and do not reintroduce template demo content.
 
 | Branch   | Role                                                                                                                                                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `source` | Default branch. A push here runs `.github/workflows/deploy.yml` → GitHub Pages.                                                                                          |
+| `source` | Default branch. A push here runs `.github/workflows/deploy.yml`: checks, then GitHub Pages.                                                                              |
 | `master` | Built output of the **old Jekyll site**. Not used by the Astro deploy. Never commit to it; it is kept as a rollback (switch Pages back to "Deploy from branch: master"). |
 
 - Deploys need GitHub **Settings → Pages → Source: GitHub Actions**, with the custom domain
@@ -36,11 +36,11 @@ yarn dev            # preview at http://localhost:4321 (hot reload)
 yarn build          # astro build + Pagefind search index → dist/  (no network access)
 yarn astro check    # TypeScript / Astro diagnostics
 yarn lint:ci        # ESLint + Prettier check (CI)  ·  yarn lint fixes
-TZ=UTC yarn test    # Vitest unit tests (two date tests fail in non-UTC local time; CI uses UTC)
+yarn test           # Vitest unit tests
 ```
 
 Done means: `yarn build` exits 0, `yarn astro check` reports 0 errors, `yarn lint:ci` passes,
-`TZ=UTC yarn test` passes, and `dist/pagefind/` exists. For any visual change, also look at the
+`yarn test` passes, and `dist/pagefind/` exists. For any visual change, also look at the
 page in a browser at phone (~390px), tablet (~768px) and desktop widths, in light and dark mode.
 
 ---
@@ -73,16 +73,17 @@ Parsed at build time by the custom parser in `src/utils/bibtex.ts` (never fetch 
 Keep the existing citation keys: they are the paper-page URLs (`/publications/<key>/`) and news items
 link to them. Fields this site uses:
 
-| Field                                                  | Meaning                                                                              |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `abbr`                                                 | Venue badge, e.g. `WACV`                                                             |
-| `pdf`, `supp`, `poster`                                | URL, or a path relative to `/assets/` (e.g. `papers/<key>.pdf`, `posters/<key>.pdf`) |
-| `preview`                                              | Thumbnail/teaser file name in `/assets/images/` (e.g. `<key>.jpg`)                   |
-| `arxiv`, `website`, `html`, `code`, `dataset`, `video` | Link buttons (only shown when present)                                               |
-| `keywords`                                             | **Topics**, comma-separated (see below)                                              |
-| `selected={true}`                                      | Listed under "selected publications" on the About page                               |
-| `bibtex_show={true}`                                   | Show the BibTeX button                                                               |
-| `abstract`                                             | Shown on the paper page; write `%` as `\%` (bare `%` starts a comment)               |
+| Field                                                  | Meaning                                                                                                                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `abbr`                                                 | Venue badge, e.g. `WACV`                                                                                                                           |
+| `pdf`, `supp`, `poster`                                | URL, or a path relative to `/assets/` (e.g. `papers/<key>.pdf`, `posters/<key>.pdf`)                                                               |
+| `preview`                                              | Thumbnail/teaser file name in `/assets/images/` (e.g. `<key>.jpg`)                                                                                 |
+| `thumbnail`                                            | Small WebP of the teaser for the publications list and front page (`thumbs/<key>.webp`, max 720px wide, white background); falls back to `preview` |
+| `arxiv`, `website`, `html`, `code`, `dataset`, `video` | Link buttons (only shown when present)                                                                                                             |
+| `keywords`                                             | **Topics**, comma-separated (see below)                                                                                                            |
+| `selected={true}`                                      | Listed under "selected publications" on the About page                                                                                             |
+| `bibtex_show={true}`                                   | Show the BibTeX button                                                                                                                             |
+| `abstract`                                             | Shown on the paper page; write `%` as `\%` (bare `%` starts a comment)                                                                             |
 
 `website` is only for a real project page about the paper (usually the first author's). When it is
 set, the paper's title on the front page and publications list, its "Project Page" button and site
@@ -90,7 +91,8 @@ search all go there instead of `/publications/<key>/` (that page still builds, s
 working). Author homepages go in `coauthors.yml`, not `website`.
 
 Topics use a fixed vocabulary. Reuse these rather than inventing near-duplicates:
-**Real Estate, Geospatial, Faces, Segmentation, Biomedical Imaging, Vision-Language.**
+**Real Estate, Geospatial, Faces, Segmentation, Biomedical Imaging, Vision-Language,
+Localization & Layout.**
 A new topic should cover at least two papers. Display-only fields must be listed in
 `BIBTEX_INTERNAL_FIELDS` (`src/utils/bibtex.ts`) so they stay out of the copyable citation.
 
@@ -106,7 +108,8 @@ first, then a lab or company profile, then Google Scholar. Leave a person out ra
 Front matter: `title`, `date`, `description`, `tags`, `categories`, optional `draft: true`.
 Drafts render only under `yarn dev` and are excluded from the production build, listings, the front
 page, RSS, sitemap and search. Any new place that lists posts must filter out
-`p.data.hidden || p.data.draft`.
+`p.data.hidden || p.data.draft`. The blog link in the navbar and search appears automatically once a
+post is published (`src/utils/nav.ts`).
 
 ---
 
@@ -115,7 +118,7 @@ page, RSS, sitemap and search. Any new place that lists posts must filter out
 - **Theming:** CSS custom properties from `src/styles/_colors.css`. Dark mode is
   `[data-theme='dark']` on `<html>`. Never use Tailwind's `dark:` variant.
 - **Astro 6:** `const { Content } = await render(entry)`, not `entry.render()`.
-- **Icons:** `import IconGithub from '~icons/fa-brands/github'` (also `fa-solid`, `fa-regular`,
+- **Icons:** `import IconGithub from '~icons/fa6-brands/github'` (also `fa-solid`, `fa-regular`,
   `academicons`). An unknown icon name fails the build.
 - **Schemas:** use `z.coerce.string()` for values YAML may parse as numbers.
 - **Security:** no `innerHTML` / `set:html` with untrusted content; use `textContent`.

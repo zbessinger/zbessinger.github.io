@@ -109,7 +109,8 @@ function PublicationEntry({
 
   const abbr = entry.fields.abbr ?? '';
   const topics = getTopics(entry);
-  const preview = entry.fields.preview ?? '';
+  // Small list version of the figure; the paper page shows the full-size `preview`.
+  const preview = entry.fields.thumbnail ?? entry.fields.preview ?? '';
   const title = getTitle(entry);
   const url = entryUrl(entry);
   const authorsRaw = getAuthors(entry);
@@ -204,7 +205,7 @@ function PublicationEntry({
               <img
                 className="preview z-depth-1 rounded"
                 src={previewSrc}
-                alt={preview}
+                alt={`Figure from ${title}`}
                 loading="lazy"
               />
             )}

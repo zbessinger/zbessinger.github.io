@@ -12,6 +12,10 @@ describe('formatDate', () => {
     expect(formatDate('2024-06-01')).toMatch(/2024/);
   });
 
+  it('keeps the calendar day of a date-only string in any timezone', () => {
+    expect(formatDate('2024-10-28')).toBe('October 28, 2024');
+  });
+
   it('accepts a timestamp number', () => {
     const ts = new Date('2024-01-01T00:00:00.000Z').getTime();
     expect(formatDate(ts)).toMatch(/2024/);

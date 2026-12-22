@@ -20,8 +20,6 @@ import yaml from 'js-yaml';
 import IconArxiv from '~icons/academicons/arxiv';
 import IconDoi from '~icons/academicons/doi';
 import IconHal from '~icons/academicons/hal';
-import IconGithub from '~icons/fa-brands/github';
-import IconYoutube from '~icons/fa-brands/youtube';
 import IconArrowLeft from '~icons/fa-solid/arrow-left';
 import IconSlides from '~icons/fa-solid/chalkboard-teacher';
 import IconCopy from '~icons/fa-solid/copy';
@@ -32,6 +30,8 @@ import IconGlobe from '~icons/fa-solid/globe';
 import IconImage from '~icons/fa-solid/image';
 import IconLink from '~icons/fa-solid/link';
 import IconPen from '~icons/fa-solid/pen';
+import IconGithub from '~icons/fa6-brands/github';
+import IconYoutube from '~icons/fa6-brands/youtube';
 
 import citationsRaw from '../../data/citations.yml?raw';
 import coauthorsRaw from '../../data/coauthors.yml?raw';
@@ -544,8 +544,8 @@ const linkButtons = [
   .award-badge {
     display: inline-block;
     padding: 0.2rem 0.6rem;
-    background: #f59e0b;
-    color: #fff;
+    background: var(--award-color);
+    color: var(--on-award-color);
     border-radius: 4px;
     font-size: 0.8rem;
     font-weight: 600;

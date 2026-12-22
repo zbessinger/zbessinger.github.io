@@ -1,6 +1,7 @@
 ---
 import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
+import { formatDate } from '@utils/date';
 import { getCollection, render } from 'astro:content';
 
 const announcements = (await getCollection('announcements'))
@@ -14,8 +15,7 @@ const rendered = await Promise.all(
   announcements.map(async (item) => ({ item, rendered: await render(item) })),
 );
 
-const formatDate = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const newsDate = (d: Date) => formatDate(d, { year: 'numeric', month: 'short', day: 'numeric' });
 ---
 
 <Page title="News" description={`News and announcements from ${site.author.name}`}>
@@ -33,7 +33,7 @@ const formatDate = (d: Date) =>
               {rendered.map(({ item, rendered: { Content } }) => (
                 <tr id={item.id} style="border-bottom: 1px solid var(--global-divider-color);">
                   <td style="padding: 0.5rem 1rem 0.5rem 0; white-space: nowrap; vertical-align: top; color: var(--global-text-color-light); font-size: 0.8rem;">
-                    {formatDate(item.data.date)}
+                    {newsDate(item.data.date)}
                   </td>
                   <td style="padding: 0.5rem 0; font-size: 0.9rem; color: var(--global-text-color);">
                     <Content />

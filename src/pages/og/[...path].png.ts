@@ -1,10 +1,10 @@
 /**
- * Dynamic OG image endpoint — generates a 1200×630 PNG for each blog post
- * and project at build time using Satori (SVG → rsvg → PNG).
+ * Link-preview (OG) images — a 1200×630 PNG for the site and for each blog post,
+ * made at build time using Satori (SVG → resvg → PNG).
  *
  * Generated URLs:
+ *   /og/home.png              (site-wide default, `site.og.image`)
  *   /og/blog/<post-id>.png    (linked from Post.astro og:image)
- *   /og/project/<slug>.png   (linked from [slug].astro og:image)
  */
 
 import { readFileSync } from 'node:fs';
@@ -12,10 +12,14 @@ import { resolve } from 'node:path';
 
 import { site } from '@config/site';
 import { Resvg } from '@resvg/resvg-js';
+import { getBoolField, parseBibtex } from '@utils/bibtex';
 import type { APIContext, GetStaticPathsResult } from 'astro';
 import { getCollection } from 'astro:content';
 import React from 'react';
 import satori from 'satori';
+import sharp from 'sharp';
+
+import bibRaw from '../../data/papers.bib?raw';
 
 // Load fonts once at module level (build-time only — never runs in the browser)
 const fontRoot = resolve('node_modules/@fontsource/roboto/files');
@@ -49,7 +53,7 @@ function accentColor(): string {
 /** Build a satori element tree for the OG card */
 function ogCard(title: string, description: string | undefined, type: string) {
   const accent = accentColor();
-  const authorLine = `${site.author.name}${type === 'post' ? ' · Blog' : type === 'project' ? ' · Projects' : ''}`;
+  const authorLine = `${site.author.name}${type === 'post' ? ' · Blog' : ''}`;
   const desc = description
     ? description.length > 140
       ? description.slice(0, 137) + '…'
@@ -179,10 +183,85 @@ function ogCard(title: string, description: string | undefined, type: string) {
   );
 }
 
+/** Figures of the newest selected papers, as PNG data URIs (Satori can't read WebP). */
+async function selectedFigures(limit: number): Promise<string[]> {
+  const files = parseBibtex(bibRaw)
+    .filter((e) => getBoolField(e, 'selected'))
+    .map((e) => e.fields.thumbnail ?? e.fields.preview)
+    .filter((f): f is string => Boolean(f))
+    .slice(0, limit);
+  return Promise.all(
+    files.map(async (file) => {
+      const png = await sharp(resolve(`public${site.publications.previewDir}${file}`))
+        .resize(320, 190, { fit: 'contain', background: '#ffffff' })
+        .png()
+        .toBuffer();
+      return `data:image/png;base64,${png.toString('base64')}`;
+    }),
+  );
+}
+
+/** Site-wide card: name, role and a row of paper figures. */
+async function homeCard() {
+  const h = React.createElement;
+  const figures = await selectedFigures(3);
+  return h(
+    'div',
+    {
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        width: W,
+        height: H,
+        backgroundColor: '#ffffff',
+        borderTop: `12px solid ${accentColor()}`,
+        fontFamily: 'Roboto',
+        padding: '56px 72px',
+      },
+    },
+    h(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column' } },
+      h('div', { style: { fontSize: 76, fontWeight: 700, color: '#1a1a1a' } }, site.author.name),
+      h(
+        'div',
+        { style: { fontSize: 34, color: '#555555', marginTop: 10 } },
+        'Multimodal computer vision and world models',
+      ),
+      h(
+        'div',
+        { style: { fontSize: 28, color: accentColor(), marginTop: 14 } },
+        'Senior Applied Scientist, Zillow',
+      ),
+    ),
+    h(
+      'div',
+      { style: { display: 'flex', justifyContent: 'space-between' } },
+      ...figures.map((src, i) =>
+        h(
+          'div',
+          {
+            key: i,
+            style: {
+              display: 'flex',
+              padding: 8,
+              border: '1px solid #dddddd',
+              borderRadius: 8,
+            },
+          },
+          h('img', { src, width: 320, height: 190 }),
+        ),
+      ),
+    ),
+  );
+}
+
 export async function getStaticPaths(): Promise<GetStaticPathsResult> {
   const posts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
 
   return [
+    { params: { path: 'home' }, props: { title: site.title, type: 'home' } },
     ...posts.map((post) => ({
       params: { path: `blog/${post.id}` },
       props: {
@@ -201,7 +280,7 @@ export async function GET({ props }: APIContext) {
     type: string;
   };
 
-  const svg = await satori(ogCard(title, description, type), {
+  const svg = await satori(type === 'home' ? await homeCard() : ogCard(title, description, type), {
     width: W,
     height: H,
     fonts: FONTS,

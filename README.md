@@ -30,7 +30,7 @@ Citation counts in `src/data/citations.yml` are not fetched during builds. Run
 
 ## Deploying
 
-Pushing to the `source` branch runs `.github/workflows/deploy.yml`, which builds the
+Pushing to the `source` branch runs `.github/workflows/deploy.yml`, which runs the checks, builds the
 site with GitHub Actions and publishes `dist/` to GitHub Pages. You can also start it
 by hand from the Actions tab ("Deploy to GitHub Pages" → Run workflow).
 

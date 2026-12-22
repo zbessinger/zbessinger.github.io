@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build
+    name: Check and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,6 +28,16 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --immutable
+
+      # A failing check stops the job here, so nothing gets published.
+      - name: Type-check
+        run: yarn test:types
+
+      - name: Lint
+        run: yarn lint:ci
+
+      - name: Unit tests
+        run: yarn test
 
       - name: Build site
         run: yarn build

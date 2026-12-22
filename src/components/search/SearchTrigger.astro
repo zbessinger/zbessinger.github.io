@@ -2,13 +2,14 @@
 import type { NavItem } from '@config/site';
 import { site } from '@config/site';
 import { getAuthors, getTitle, getTopics, getVenue, getYear, parseBibtex } from '@utils/bibtex';
+import { getNavItems } from '@utils/nav';
 import { getCollection } from 'astro:content';
 
 import bibRaw from '../../data/papers.bib?raw';
 
 const base = site.base || '';
 
-// ── Navigation items — derived from site.navbar.items (single source of truth) ─
+// ── Navigation items — same list as the navbar ─────────────────────────────
 function flattenNav(items: NavItem[]) {
   return items.flatMap((item) => {
     if ('href' in item) {
@@ -31,7 +32,7 @@ function flattenNav(items: NavItem[]) {
   });
 }
 
-const navItems = flattenNav(site.navbar.items);
+const navItems = flattenNav(await getNavItems());
 
 // ── Content items (indexed at build time for dev-mode title search) ───────────
 type SearchItem = { id: string; title: string; section: string; href: string; keywords: string };

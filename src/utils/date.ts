@@ -1,5 +1,6 @@
 /**
- * Format a Date (or date string / timestamp) for display.
+ * Format a Date (or date string / timestamp) for display. Front-matter dates are midnight UTC,
+ * so format in UTC: local time would show the previous day west of Greenwich.
  *
  * @param date - Input date
  * @param opts - Intl.DateTimeFormat options (defaults to full: e.g. "January 1, 2025")
@@ -10,7 +11,7 @@ export function formatDate(
   opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' },
 ): string {
   const d = date instanceof Date ? date : new Date(date);
-  return d.toLocaleDateString('en-US', opts);
+  return d.toLocaleDateString('en-US', { timeZone: 'UTC', ...opts });
 }
 
 /**

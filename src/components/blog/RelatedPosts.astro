@@ -1,5 +1,6 @@
 ---
 import { site } from '@config/site';
+import { formatDate } from '@utils/date';
 import type { CollectionEntry } from 'astro:content';
 
 import IconCalendar from '~icons/fa-solid/calendar';
@@ -19,11 +20,7 @@ if (posts.length === 0) return;
   <ul class="related-list">
     {
       posts.map((post) => {
-        const date = post.data.date.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        });
+        const date = formatDate(post.data.date);
         return (
           <li class="related-item">
             <a href={`${site.base}/blog/${post.id}/`} class="related-title">
